@@ -10,8 +10,11 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-
+  table_calendar: ^3.0.9
   cupertino_icons: ^1.0.8
+  shared_preferences: ^2.1.1
+  flutter_local_notifications: ^17.1.2
+  timezone: ^0.9.0
 
 dev_dependencies:
   flutter_test:
@@ -21,11 +24,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-assets:
-
-  - asset: assets/images/logo_starterra.png
-
-  - fonts:
+  fonts:
     - family: Stardew_Valley
       fonts:
-        - asset: assets/fonts/Stardew_Valley.ttf
+        - asset: lib/assets/fonts/Stardew_Valley.ttf
+  assets:
+    - lib/assets/logo.png  

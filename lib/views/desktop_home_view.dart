@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'scheduler_view.dart'; // Ajusta según la ruta en tu proyecto
+import 'robot_control_view.dart'; // Importa la vista de control manual
+import 'map_editor_view.dart'; // Importa la vista del editor de mapa
 
 class DesktopHomeView extends StatelessWidget {
   const DesktopHomeView({super.key});
@@ -6,23 +9,22 @@ class DesktopHomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // backgroundColor eliminado
       body: Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const SizedBox(height: 40), // Espacio arriba
-              // Título con contorno y bicolor
+              const SizedBox(height: 40),
               Stack(
                 alignment: Alignment.center,
                 children: [
-                  // Contorno negro
                   RichText(
                     textAlign: TextAlign.center,
                     text: TextSpan(
                       style: TextStyle(
-                        fontSize: 100,
+                        fontSize: 200,
                         fontFamily: 'Stardew Valley',
                         foreground:
                             Paint()
@@ -36,12 +38,11 @@ class DesktopHomeView extends StatelessWidget {
                       ],
                     ),
                   ),
-                  // Relleno de colores
                   RichText(
                     textAlign: TextAlign.center,
                     text: const TextSpan(
                       style: TextStyle(
-                        fontSize: 100,
+                        fontSize: 200,
                         fontFamily: 'Stardew Valley',
                       ),
                       children: [
@@ -58,24 +59,51 @@ class DesktopHomeView extends StatelessWidget {
                   ),
                 ],
               ),
-
               const SizedBox(height: 60),
-
-              // Primera fila de opciones
               Wrap(
                 spacing: 30,
                 runSpacing: 30,
                 alignment: WrapAlignment.center,
-                children: const [
-                  OptionCard(icon: Icons.gamepad, label: 'Control Manual'),
-                  OptionCard(icon: Icons.map, label: 'Editor de Mapa'),
-                  OptionCard(icon: Icons.date_range, label: 'Programar Ciclos'),
+                children: [
+                  OptionCard(
+                    icon: Icons.gamepad,
+                    label: 'Control Manual',
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const ManualControlView(),
+                        ),
+                      );
+                    },
+                  ),
+                  OptionCard(
+                    icon: Icons.map,
+                    label: 'Editor de Mapa',
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const MapEditorView(),
+                        ),
+                      );
+                    },
+                  ),
+                  OptionCard(
+                    icon: Icons.date_range,
+                    label: 'Programar Ciclos',
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const SchedulerView(),
+                        ),
+                      );
+                    },
+                  ),
                 ],
               ),
-
               const SizedBox(height: 40),
-
-              // Segunda fila genérica
               Wrap(
                 spacing: 30,
                 runSpacing: 30,
@@ -97,8 +125,14 @@ class DesktopHomeView extends StatelessWidget {
 class OptionCard extends StatelessWidget {
   final IconData icon;
   final String label;
+  final VoidCallback? onTap;
 
-  const OptionCard({super.key, required this.icon, required this.label});
+  const OptionCard({
+    super.key,
+    required this.icon,
+    required this.label,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -108,9 +142,7 @@ class OptionCard extends StatelessWidget {
       child: Card(
         elevation: 6,
         child: InkWell(
-          onTap: () {
-            // Navegación futura aquí
-          },
+          onTap: onTap,
           child: Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
