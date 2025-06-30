@@ -1,47 +1,36 @@
-enum TaskType { plantar, regar, cosechar }
+import 'package:hive/hive.dart';
 
-class Task {
-  final TaskType tipo;
-  final DateTime fechaHora;
-  final String? planta;
-  final Duration? tiempoCrecimiento;
-  final int? notificationId;
-  final int? cosechaNotificationId;
+part 'task.g.dart'; // Necesario para que Hive genere el adaptador
+
+@HiveType(typeId: 0)
+class Task extends HiveObject {
+  @HiveField(0)
+  final String type;
+
+  @HiveField(1)
+  final String title;
+
+  @HiveField(2)
+  final DateTime time;
+
+  @HiveField(3)
+  final int? durationDays;
+
+  @HiveField(4)
+  final int? variationBefore;
+
+  @HiveField(5)
+  final int? variationAfter;
 
   Task({
-    required this.tipo,
-    required this.fechaHora,
-    this.planta,
-    this.tiempoCrecimiento,
-    this.notificationId,
-    this.cosechaNotificationId,
+    required this.type,
+    required this.title,
+    required this.time,
+    this.durationDays,
+    this.variationBefore,
+    this.variationAfter,
   });
 
-  DateTime? get fechaCosechaEsperada {
-    if (tipo == TaskType.plantar && tiempoCrecimiento != null) {
-      return fechaHora.add(tiempoCrecimiento!);
-    }
-    return null;
-  }
-
-  Map<String, dynamic> toJson() => {
-    'tipo': tipo.index,
-    'fechaHora': fechaHora.toIso8601String(),
-    'planta': planta,
-    'tiempoCrecimiento': tiempoCrecimiento?.inDays,
-    'notificationId': notificationId,
-    'cosechaNotificationId': cosechaNotificationId,
-  };
-
-  factory Task.fromJson(Map<String, dynamic> j) => Task(
-    tipo: TaskType.values[j['tipo']],
-    fechaHora: DateTime.parse(j['fechaHora']),
-    planta: j['planta'],
-    tiempoCrecimiento:
-        j['tiempoCrecimiento'] != null
-            ? Duration(days: j['tiempoCrecimiento'])
-            : null,
-    notificationId: j['notificationId'],
-    cosechaNotificationId: j['cosechaNotificationId'],
-  );
+  // Nuevo getter para saber si es tarea de robot
+  bool get isRobotTask => type.toLowerCase() == 'robot';
 }

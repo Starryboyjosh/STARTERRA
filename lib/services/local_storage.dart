@@ -1,19 +1,20 @@
-import 'dart:convert';
-import 'package:shared_preferences/shared_preferences.dart';
-import '../models/task.dart';
+import 'package:hive/hive.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
 class LocalStorage {
-  static const _key = 'tasks';
-  static Future<void> saveTasks(List<Task> list) async {
-    final p = await SharedPreferences.getInstance();
-    final l = list.map((t) => json.encode(t.toJson())).toList();
-    await p.setStringList(_key, l);
+  static const String taskBoxName = 'tasksBox';
+
+  static Future<void> init() async {
+    await Hive.initFlutter();
+    // Aquí se deben registrar los adapters necesarios
+    // Ejemplo: Hive.registerAdapter(TaskAdapter());
   }
 
-  static Future<List<Task>> loadTasks() async {
-    final p = await SharedPreferences.getInstance();
-    final ls = p.getStringList(_key);
-    if (ls == null) return [];
-    return ls.map((j) => Task.fromJson(json.decode(j))).toList();
+  static Future<Box> openBox() async {
+    return await Hive.openBox(taskBoxName);
+  }
+
+  static Future<void> closeBox(Box box) async {
+    await box.close();
   }
 }

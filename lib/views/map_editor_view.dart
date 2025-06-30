@@ -97,10 +97,7 @@ class _DesktopMapEditorState extends State<_DesktopMapEditor> {
                     child: Stack(
                       children: [
                         // Mapa
-                        Image.asset(
-                          'assets/images/logo.png',
-                          fit: BoxFit.contain,
-                        ),
+                        Image.asset('lib/assets/logo.png', fit: BoxFit.contain),
 
                         // Posición del robot (simulada por ahora)
                         const Positioned(

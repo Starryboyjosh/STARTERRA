@@ -1,46 +1,67 @@
+import 'dart:io' show Platform;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_native_timezone/flutter_native_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
-final notificationsPlugin = FlutterLocalNotificationsPlugin();
+class NotificationsService {
+  static final FlutterLocalNotificationsPlugin _notificationsPlugin =
+      FlutterLocalNotificationsPlugin();
 
-Future<void> initNotifications() async {
-  tz.initializeTimeZones();
-  tz.setLocalLocation(tz.getLocation(tz.local.name));
-  const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
-  await notificationsPlugin.initialize(
-    const InitializationSettings(android: androidSettings),
-  );
-}
+  static Future<void> initialize() async {
+    tz.initializeTimeZones();
 
-Future<void> scheduleNotification({
-  required int id,
-  required String title,
-  required String body,
-  required DateTime scheduledTime,
-}) async {
-  final tzDate = tz.TZDateTime.from(scheduledTime, tz.local);
-  await notificationsPlugin.zonedSchedule(
-    id,
-    title,
-    body,
-    tzDate,
-    const NotificationDetails(
-      android: AndroidNotificationDetails(
-        'tasks_id',
-        'Tareas',
-        channelDescription: 'Recordatorios de tareas',
-        importance: Importance.max,
-        priority: Priority.high,
+    String timeZoneName;
+
+    if (Platform.isAndroid || Platform.isIOS) {
+      timeZoneName = await FlutterNativeTimezone.getLocalTimezone();
+    } else {
+      // Para Windows y otras plataformas sin soporte, usar UTC por defecto
+      timeZoneName = 'UTC';
+    }
+
+    tz.setLocalLocation(tz.getLocation(timeZoneName));
+
+    const AndroidInitializationSettings initializationSettingsAndroid =
+        AndroidInitializationSettings('@mipmap/ic_launcher');
+
+    final InitializationSettings initializationSettings =
+        InitializationSettings(android: initializationSettingsAndroid);
+
+    await _notificationsPlugin.initialize(initializationSettings);
+  }
+
+  static Future<void> scheduleNotification({
+    required int id,
+    required String title,
+    required String body,
+    required DateTime scheduledDateTime,
+  }) async {
+    await _notificationsPlugin.zonedSchedule(
+      id,
+      title,
+      body,
+      tz.TZDateTime.from(scheduledDateTime, tz.local),
+      const NotificationDetails(
+        android: AndroidNotificationDetails(
+          'starrterra_channel_id',
+          'Starrterra Notifications',
+          channelDescription: 'Canal para notificaciones de tareas',
+          importance: Importance.max,
+          priority: Priority.high,
+        ),
       ),
-    ),
-    androidAllowWhileIdle: true,
-    uiLocalNotificationDateInterpretation:
-        UILocalNotificationDateInterpretation.absoluteTime,
-    matchDateTimeComponents: DateTimeComponents.dateAndTime,
-  );
-}
+      androidAllowWhileIdle: true,
+      uiLocalNotificationDateInterpretation:
+          UILocalNotificationDateInterpretation.absoluteTime,
+    );
+  }
 
-Future<void> cancelNotification(int id) async {
-  await notificationsPlugin.cancel(id);
+  static Future<void> cancelNotification(int id) async {
+    await _notificationsPlugin.cancel(id);
+  }
+
+  static Future<void> cancelAllNotifications() async {
+    await _notificationsPlugin.cancelAll();
+  }
 }
