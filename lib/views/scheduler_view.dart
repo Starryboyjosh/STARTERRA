@@ -151,32 +151,31 @@ class _SchedulerViewState extends State<SchedulerView> {
           Center(
             child: Padding(
               padding: const EdgeInsets.all(32),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    'PROGRAMAR CICLOS',
-                    style: TextStyle(
-                      fontFamily: 'Stardew_Valley',
-                      fontSize: 48,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.tealAccent.shade100,
-                      shadows: [
-                        Shadow(
-                          blurRadius: 10,
-                          color: Colors.black.withOpacity(0.6),
-                          offset: const Offset(2, 4),
-                        ),
-                      ],
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      'PROGRAMAR CICLOS',
+                      style: TextStyle(
+                        fontFamily: 'Stardew_Valley',
+                        fontSize: 48,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.tealAccent.shade100,
+                        shadows: [
+                          Shadow(
+                            blurRadius: 10,
+                            color: Colors.black.withOpacity(0.6),
+                            offset: const Offset(2, 4),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 32),
-                  Card(
-                    color: Colors.black.withOpacity(0.7),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-                    elevation: 8,
-                    child: SizedBox(
-                      width: 500,
+                    const SizedBox(height: 32),
+                    Card(
+                      color: Colors.black.withOpacity(0.7),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                      elevation: 8,
                       child: Padding(
                         padding: const EdgeInsets.all(16),
                         child: Column(
@@ -370,24 +369,24 @@ class _SchedulerViewState extends State<SchedulerView> {
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 32),
-                  ElevatedButton.icon(
-                    onPressed: () {
-                      // Acción para guardar o programar ciclo
-                    },
-                    icon: const Icon(Icons.save),
-                    label: const Text('Guardar Ciclo'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.teal.shade700,
-                      foregroundColor: Colors.tealAccent.shade100,
-                      minimumSize: const Size(220, 60),
-                      textStyle: const TextStyle(fontSize: 20, fontFamily: 'Stardew_Valley'),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                      elevation: 8,
+                    const SizedBox(height: 32),
+                    ElevatedButton.icon(
+                      onPressed: () {
+                        // Acción para guardar o programar ciclo
+                      },
+                      icon: const Icon(Icons.save),
+                      label: const Text('Guardar Ciclo'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.teal.shade700,
+                        foregroundColor: Colors.tealAccent.shade100,
+                        minimumSize: const Size(220, 60),
+                        textStyle: const TextStyle(fontSize: 20, fontFamily: 'Stardew_Valley'),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                        elevation: 8,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
