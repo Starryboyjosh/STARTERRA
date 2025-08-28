@@ -102,9 +102,9 @@ class _ManualControlViewState extends State<ManualControlView> {
     if (angle >= -pi / 4 && angle < pi / 4) {
       _setMovimiento('Derecha');
     } else if (angle >= pi / 4 && angle < 3 * pi / 4) {
-      _setMovimiento('Avanzando');
+      _setMovimiento('Retrocediendo'); 
     } else if (angle >= -3 * pi / 4 && angle < -pi / 4) {
-      _setMovimiento('Retrocediendo');
+      _setMovimiento('Avanzando'); 
     } else {
       _setMovimiento('Izquierda');
     }
