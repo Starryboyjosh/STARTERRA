@@ -27,8 +27,8 @@ class MobileHomeView extends StatelessWidget {
             const SizedBox(height: 30),
 
             // Acceso al Control Manual
-            OptionCard(
-              icon: Icons.gamepad,
+            AnimatedOptionCard(
+              icon: Icons.sports_esports,
               label: 'Control Manual',
               onTap: () {
                 Navigator.push(
@@ -37,10 +37,13 @@ class MobileHomeView extends StatelessWidget {
                 );
               },
             ),
-
-            OptionCard(icon: Icons.map, label: 'Editor de Mapa', onTap: () {}),
-            OptionCard(
-              icon: Icons.date_range,
+            AnimatedOptionCard(
+              icon: Icons.terrain,
+              label: 'Editor de Mapa',
+              onTap: () {},
+            ),
+            AnimatedOptionCard(
+              icon: Icons.calendar_month,
               label: 'Programar Ciclos',
               onTap: () {
                 Navigator.push(
@@ -49,9 +52,6 @@ class MobileHomeView extends StatelessWidget {
                 );
               },
             ),
-            OptionCard(icon: Icons.settings, label: 'Opción A'),
-            OptionCard(icon: Icons.extension, label: 'Opción B'),
-            OptionCard(icon: Icons.bolt, label: 'Opción C'),
           ],
         ),
       ),
@@ -59,12 +59,12 @@ class MobileHomeView extends StatelessWidget {
   }
 }
 
-class OptionCard extends StatelessWidget {
+class AnimatedOptionCard extends StatefulWidget {
   final IconData icon;
   final String label;
   final VoidCallback? onTap;
 
-  const OptionCard({
+  const AnimatedOptionCard({
     super.key,
     required this.icon,
     required this.label,
@@ -72,25 +72,80 @@ class OptionCard extends StatelessWidget {
   });
 
   @override
+  State<AnimatedOptionCard> createState() => _AnimatedOptionCardState();
+}
+
+class _AnimatedOptionCardState extends State<AnimatedOptionCard>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _scale;
+  late Animation<double> _iconSize;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 150),
+      vsync: this,
+      lowerBound: 0.0,
+      upperBound: 0.1,
+    );
+    _scale = Tween<double>(begin: 1.0, end: 0.95).animate(_controller);
+    _iconSize = Tween<double>(begin: 44, end: 54).animate(_controller);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onTapDown(TapDownDetails details) {
+    _controller.forward();
+  }
+
+  void _onTapUp(TapUpDetails details) {
+    _controller.reverse();
+    if (widget.onTap != null) widget.onTap!();
+  }
+
+  void _onTapCancel() {
+    _controller.reverse();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.symmetric(vertical: 10),
-      elevation: 4,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-          child: Row(
-            children: [
-              Icon(icon, size: 32),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Text(label, style: const TextStyle(fontSize: 18)),
+    return GestureDetector(
+      onTapDown: _onTapDown,
+      onTapUp: _onTapUp,
+      onTapCancel: _onTapCancel,
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, child) {
+          return Transform.scale(
+            scale: _scale.value,
+            child: Card(
+              margin: const EdgeInsets.symmetric(vertical: 10),
+              elevation: 4,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+                child: Row(
+                  children: [
+                    Icon(widget.icon, size: _iconSize.value, color: Colors.deepPurple),
+                    const SizedBox(width: 20),
+                    Expanded(
+                      child: Text(
+                        widget.label,
+                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
     );
-  }
-}
+    }
+    }

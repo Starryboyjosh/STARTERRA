@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import '../../models/task.dart';
 import '../../services/task_storage.dart';
 
+// Lista de tipos de tarea permitidos
+const List<String> tiposDisponibles = ['Regar', 'Sembrar', 'Recordatorio'];
+
 Future<void> showAddTaskDialog({
   required BuildContext context,
   required DateTime selectedDay,
   required VoidCallback onTaskAdded,
 }) async {
   final formKey = GlobalKey<FormState>();
-  String tipo = 'Regar';
+  String tipo = tiposDisponibles.first;
   String descripcion = '';
   TimeOfDay hora = TimeOfDay.now();
   String semilla = '';
@@ -30,13 +33,12 @@ Future<void> showAddTaskDialog({
                   children: [
                     DropdownButtonFormField<String>(
                       value: tipo,
-                      items:
-                          ['Regar', 'Sembrar', 'Recordatorio']
-                              .map(
-                                (e) =>
-                                    DropdownMenuItem(value: e, child: Text(e)),
-                              )
-                              .toList(),
+                      items: tiposDisponibles
+                          .map(
+                            (e) =>
+                                DropdownMenuItem(value: e, child: Text(e)),
+                          )
+                          .toList(),
                       onChanged: (v) {
                         if (v == null) return;
                         setState(() {
@@ -52,6 +54,8 @@ Future<void> showAddTaskDialog({
                       decoration: const InputDecoration(
                         labelText: 'Tipo de tarea',
                       ),
+                      // Deshabilita la opción de escribir o agregar nuevas opciones
+                      // (DropdownButtonFormField ya lo hace por defecto)
                     ),
                     const SizedBox(height: 12),
                     if (tipo == 'Regar' || tipo == 'Recordatorio')
@@ -145,6 +149,16 @@ Future<void> showAddTaskDialog({
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
                         content: Text('La hora no puede ser pasada'),
+                      ),
+                    );
+                    return;
+                  }
+
+                  // Validación extra: solo permitir tipos válidos
+                  if (!tiposDisponibles.contains(tipo)) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Tipo de tarea no permitido'),
                       ),
                     );
                     return;

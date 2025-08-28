@@ -35,4 +35,6 @@ flutter:
       fonts:
         - asset: lib/assets/fonts/Stardew_Valley.ttf
   assets:
-    - lib/assets/logo.png  
+    - lib/assets/logo.png
+    - lib/assets/imag.jpeg
+    - lib/assets/fond.jpeg
