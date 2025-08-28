@@ -1,9 +1,10 @@
 import 'dart:io';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'models/task.dart'; // Asegúrate de importar el modelo correcto
+import 'models/task.dart';
 import 'package:flutter/material.dart';
-import 'app.dart'; // Asegúrate de que este archivo contenga la clase MyApp
+import 'app.dart';
 import 'services/notifications_service.dart';
+import 'package:window_manager/window_manager.dart'; // <-- Agrega esto
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -17,6 +18,12 @@ void main() async {
   Hive.registerAdapter(TaskAdapter());
 
   await Hive.openBox<Task>('tasksBox');
+
+  // Cambia el título de la ventana
+  if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+    await windowManager.ensureInitialized();
+    windowManager.setTitle('STARTERRA');
+  }
 
   runApp(const MyApp());
 }
