@@ -85,8 +85,8 @@ class _ManualControlViewState extends State<ManualControlView> {
 
   // --- Joystick State ---
   Offset _joystickOffset = Offset.zero;
-  static const double _joystickRadius = 100;
-  static const double _knobRadius = 36;
+  static const double _joystickRadius = 140; // Más grande
+  static const double _knobRadius = 50;      // Más grande
 
   void _onJoystickChanged(Offset offset) {
     setState(() {
@@ -164,19 +164,19 @@ class _ManualControlViewState extends State<ManualControlView> {
                 children: [
                   Align(
                     alignment: Alignment.topCenter,
-                    child: Icon(Icons.arrow_upward, color: Colors.white70, size: 44),
+                    child: Icon(Icons.arrow_upward, color: Colors.white70, size: 60),
                   ),
                   Align(
                     alignment: Alignment.bottomCenter,
-                    child: Icon(Icons.arrow_downward, color: Colors.white70, size: 44),
+                    child: Icon(Icons.arrow_downward, color: Colors.white70, size: 60),
                   ),
                   Align(
                     alignment: Alignment.centerLeft,
-                    child: Icon(Icons.arrow_back, color: Colors.white70, size: 44),
+                    child: Icon(Icons.arrow_back, color: Colors.white70, size: 60),
                   ),
                   Align(
                     alignment: Alignment.centerRight,
-                    child: Icon(Icons.arrow_forward, color: Colors.white70, size: 44),
+                    child: Icon(Icons.arrow_forward, color: Colors.white70, size: 60),
                   ),
                 ],
               ),
@@ -205,7 +205,7 @@ class _ManualControlViewState extends State<ManualControlView> {
                   border: Border.all(color: Colors.white, width: 3),
                 ),
                 child: Center(
-                  child: Icon(Icons.circle, color: Colors.teal.shade900, size: 32),
+                  child: Icon(Icons.circle, color: Colors.teal.shade900, size: 44),
                 ),
               ),
             ),
@@ -234,17 +234,18 @@ class _ManualControlViewState extends State<ManualControlView> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.teal.shade700,
                 foregroundColor: Colors.tealAccent.shade100,
-                textStyle: const TextStyle(fontSize: 18, fontFamily: 'Stardew_Valley'),
+                textStyle: const TextStyle(fontSize: 22, fontFamily: 'Century_Gothic'),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 elevation: 8,
+                minimumSize: const Size(200, 60),
               ),
             ),
           ),
           Text(
             'CONTROL MANUAL',
             style: TextStyle(
-              fontFamily: 'Stardew_Valley',
-              fontSize: 48,
+              fontFamily: 'Century_Gothic',
+              fontSize: 64,
               fontWeight: FontWeight.bold,
               color: Colors.tealAccent.shade100,
               shadows: [
@@ -256,7 +257,7 @@ class _ManualControlViewState extends State<ManualControlView> {
               ],
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 32),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -272,18 +273,18 @@ class _ManualControlViewState extends State<ManualControlView> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [_controlButton(Icons.arrow_upward, 'Avanzando')],
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 18),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             _controlButton(Icons.arrow_back, 'Izquierda'),
-                            const SizedBox(width: 16),
+                            const SizedBox(width: 24),
                             _controlButton(Icons.stop, 'Quieto'),
-                            const SizedBox(width: 16),
+                            const SizedBox(width: 24),
                             _controlButton(Icons.arrow_forward, 'Derecha'),
                           ],
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 18),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -295,7 +296,7 @@ class _ManualControlViewState extends State<ManualControlView> {
                   ],
                 ),
               ),
-              const SizedBox(width: 32),
+              const SizedBox(width: 48),
               // Joystick a la derecha
               Expanded(
                 flex: 1,
@@ -304,18 +305,18 @@ class _ManualControlViewState extends State<ManualControlView> {
                   children: [
                     const Text('Joystick',
                         style: TextStyle(
-                          fontSize: 22,
+                          fontSize: 32,
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
                         )),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 28),
                     _buildJoystick(),
                   ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 48),
           _toggleButton(
             iconOn: Icons.build,
             iconOff: Icons.build_circle,
@@ -324,12 +325,12 @@ class _ManualControlViewState extends State<ManualControlView> {
             labelOff: 'Encender Taladro',
             onTap: _toggleTaladro,
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 32),
           Text(
             'Compartimento semilla: ${_compartimentoAbierto ? 'ABIERTO' : 'CERRADO'}',
-            style: const TextStyle(fontSize: 20, color: Colors.white),
+            style: const TextStyle(fontSize: 32, color: Colors.white, fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -338,28 +339,41 @@ class _ManualControlViewState extends State<ManualControlView> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.teal.shade700,
                   foregroundColor: Colors.tealAccent.shade100,
-                  minimumSize: const Size(120, 48),
-                  textStyle: const TextStyle(fontSize: 18, fontFamily: 'Stardew_Valley'),
+                  minimumSize: const Size(180, 60),
+                  textStyle: const TextStyle(fontSize: 24, fontFamily: 'Century_Gothic'),
                 ),
                 child: const Text('Abrir'),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 32),
               ElevatedButton(
                 onPressed: _cerrarCompartimento,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.teal.shade700,
                   foregroundColor: Colors.tealAccent.shade100,
-                  minimumSize: const Size(120, 48),
-                  textStyle: const TextStyle(fontSize: 18, fontFamily: 'Stardew_Valley'),
+                  minimumSize: const Size(180, 60),
+                  textStyle: const TextStyle(fontSize: 24, fontFamily: 'Century_Gothic'),
                 ),
                 child: const Text('Cerrar'),
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 24),
           const Text(
             'MOVIMIENTO WASD SOLAMENTE PARA DESKTOP',
-            style: TextStyle(fontStyle: FontStyle.italic, color: Colors.white70),
+            style: TextStyle(
+              fontStyle: FontStyle.italic,
+              color: Colors.white70,
+              fontSize: 28,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1.2,
+              shadows: [
+                Shadow(
+                  blurRadius: 8,
+                  color: Colors.black54,
+                  offset: Offset(2, 2),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -395,12 +409,12 @@ class _ManualControlViewState extends State<ManualControlView> {
       style: ElevatedButton.styleFrom(
         backgroundColor: Colors.black.withOpacity(0.7),
         foregroundColor: Colors.tealAccent.shade100,
-        minimumSize: const Size(90, 90),
-        textStyle: const TextStyle(fontSize: 22, fontFamily: 'Stardew_Valley'),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        elevation: 8,
+        minimumSize: const Size(120, 120),
+        textStyle: const TextStyle(fontSize: 28, fontFamily: 'Century_Gothic'),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        elevation: 10,
       ),
-      child: Icon(icon, size: 38),
+      child: Icon(icon, size: 54),
     );
   }
 
@@ -414,15 +428,15 @@ class _ManualControlViewState extends State<ManualControlView> {
   }) {
     return ElevatedButton.icon(
       onPressed: onTap,
-      icon: Icon(active ? iconOn : iconOff),
+      icon: Icon(active ? iconOn : iconOff, size: 36),
       label: Text(active ? labelOn : labelOff),
       style: ElevatedButton.styleFrom(
         backgroundColor: active ? Colors.red.shade700 : Colors.teal.shade700,
         foregroundColor: Colors.tealAccent.shade100,
-        minimumSize: const Size(220, 60),
-        textStyle: const TextStyle(fontSize: 20, fontFamily: 'Stardew_Valley'),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        elevation: 8,
+        minimumSize: const Size(320, 80),
+        textStyle: const TextStyle(fontSize: 28, fontFamily: 'Century_Gothic'),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        elevation: 10,
       ),
     );
   }

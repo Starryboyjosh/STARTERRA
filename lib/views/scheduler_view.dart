@@ -77,7 +77,7 @@ class _SchedulerViewState extends State<SchedulerView> {
             message,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontFamily: 'Stardew_Valley',
+              fontFamily: 'Century_Gothic',
               fontSize: 26,
               color: Colors.white,
               fontWeight: FontWeight.bold,
@@ -90,7 +90,7 @@ class _SchedulerViewState extends State<SchedulerView> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.teal.shade700,
                 foregroundColor: Colors.tealAccent.shade100,
-                textStyle: const TextStyle(fontFamily: 'Stardew_Valley', fontSize: 20),
+                textStyle: const TextStyle(fontFamily: 'Century_Gothic', fontSize: 20),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               ),
               onPressed: () => Navigator.of(context).pop(),
@@ -141,7 +141,7 @@ class _SchedulerViewState extends State<SchedulerView> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.teal.shade700,
                 foregroundColor: Colors.tealAccent.shade100,
-                textStyle: const TextStyle(fontSize: 18, fontFamily: 'Stardew_Valley'),
+                textStyle: const TextStyle(fontSize: 18, fontFamily: 'Century_Gothic'),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 elevation: 8,
                 padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
@@ -158,7 +158,7 @@ class _SchedulerViewState extends State<SchedulerView> {
                     Text(
                       'PROGRAMAR CICLOS',
                       style: TextStyle(
-                        fontFamily: 'Stardew_Valley',
+                        fontFamily: 'Century_Gothic',
                         fontSize: 48,
                         fontWeight: FontWeight.bold,
                         color: Colors.tealAccent.shade100,
@@ -212,7 +212,7 @@ class _SchedulerViewState extends State<SchedulerView> {
                                 formatButtonVisible: false,
                                 titleCentered: true,
                                 titleTextStyle: TextStyle(
-                                  fontFamily: 'Stardew_Valley',
+                                  fontFamily: 'Century_Gothic',
                                   fontSize: 24,
                                   color: Colors.tealAccent.shade100,
                                 ),
@@ -243,7 +243,7 @@ class _SchedulerViewState extends State<SchedulerView> {
                               Text(
                                 'Eventos para ${_selectedDay!.day}/${_selectedDay!.month}/${_selectedDay!.year}',
                                 style: TextStyle(
-                                  fontFamily: 'Stardew_Valley',
+                                  fontFamily: 'Century_Gothic',
                                   fontSize: 20,
                                   color: Colors.tealAccent.shade100,
                                 ),
@@ -300,7 +300,7 @@ class _SchedulerViewState extends State<SchedulerView> {
                                     dropdownColor: Colors.black87,
                                     style: TextStyle(
                                       color: Colors.tealAccent.shade100,
-                                      fontFamily: 'Stardew_Valley',
+                                      fontFamily: 'Century_Gothic',
                                     ),
                                     underline: Container(),
                                     items: _types
@@ -320,7 +320,7 @@ class _SchedulerViewState extends State<SchedulerView> {
                                     dropdownColor: Colors.black87,
                                     style: TextStyle(
                                       color: Colors.tealAccent.shade100,
-                                      fontFamily: 'Stardew_Valley',
+                                      fontFamily: 'Century_Gothic',
                                     ),
                                     underline: Container(),
                                     items: _owners
@@ -380,7 +380,7 @@ class _SchedulerViewState extends State<SchedulerView> {
                         backgroundColor: Colors.teal.shade700,
                         foregroundColor: Colors.tealAccent.shade100,
                         minimumSize: const Size(220, 60),
-                        textStyle: const TextStyle(fontSize: 20, fontFamily: 'Stardew_Valley'),
+                        textStyle: const TextStyle(fontSize: 20, fontFamily: 'Century_Gothic'),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                         elevation: 8,
                       ),
