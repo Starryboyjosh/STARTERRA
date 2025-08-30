@@ -128,7 +128,7 @@ class _SchedulerViewState extends State<SchedulerView> {
           Container(
             color: Colors.black.withOpacity(0.5),
           ),
-          // Botón de regresar al menú principal más arriba
+          // Botón de regresar al menú principal
           Positioned(
             top: 40,
             left: 40,
@@ -195,6 +195,7 @@ class _SchedulerViewState extends State<SchedulerView> {
                                   _focusedDay = focusedDay;
                                 });
                               },
+                              daysOfWeekHeight: 40, // 🔹 Solución para que no se corten los días
                               calendarStyle: CalendarStyle(
                                 todayDecoration: BoxDecoration(
                                   color: Colors.tealAccent.shade100.withOpacity(0.7),
@@ -204,20 +205,44 @@ class _SchedulerViewState extends State<SchedulerView> {
                                   color: Colors.teal.shade700,
                                   shape: BoxShape.circle,
                                 ),
-                                weekendTextStyle: const TextStyle(color: Colors.tealAccent),
-                                defaultTextStyle: const TextStyle(color: Colors.white),
-                                outsideTextStyle: const TextStyle(color: Colors.white54),
+                                weekendTextStyle: const TextStyle(
+                                  color: Colors.tealAccent,
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                                defaultTextStyle: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                                outsideTextStyle: const TextStyle(
+                                  color: Colors.white54,
+                                  fontSize: 20,
+                                ),
                               ),
                               headerStyle: HeaderStyle(
                                 formatButtonVisible: false,
                                 titleCentered: true,
                                 titleTextStyle: TextStyle(
                                   fontFamily: 'Century_Gothic',
-                                  fontSize: 24,
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.bold,
                                   color: Colors.tealAccent.shade100,
                                 ),
                                 leftChevronIcon: Icon(Icons.chevron_left, color: Colors.tealAccent.shade100),
                                 rightChevronIcon: Icon(Icons.chevron_right, color: Colors.tealAccent.shade100),
+                              ),
+                              daysOfWeekStyle: const DaysOfWeekStyle(
+                                weekdayStyle: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                                weekendStyle: TextStyle(
+                                  color: Colors.tealAccent,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                               calendarBuilders: CalendarBuilders(
                                 markerBuilder: (context, date, events) {
