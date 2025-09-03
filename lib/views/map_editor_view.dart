@@ -2,7 +2,6 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../config/config_provider.dart';
-import 'settings_view.dart';
 
 class MapEditorView extends StatelessWidget {
   const MapEditorView({super.key});
@@ -91,29 +90,6 @@ class _DesktopMapEditorState extends State<_DesktopMapEditor> {
                   ),
                 ),
 
-ElevatedButton.icon(
-  style: ElevatedButton.styleFrom(
-    backgroundColor: config.accentColor,
-    foregroundColor: Colors.black,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-    elevation: 8,
-    minimumSize: Size(56 * config.fontScale, 56 * config.fontScale),
-    padding: EdgeInsets.symmetric(horizontal: 20 * config.fontScale, vertical: 12 * config.fontScale),
-  ),
-  icon: Icon(Icons.settings, size: 28 * config.fontScale),
-  label: Text(
-    'Configuración',
-    style: TextStyle(
-      fontSize: 18 * config.fontScale,
-      fontWeight: FontWeight.bold,
-      fontFamily: 'Century_Gothic',
-    ),
-  ),
-  onPressed: () {
-    Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsView()));
-  },
-),
-
                 // Mapa interactivo
                 Expanded(
                   child: InteractiveViewer(
@@ -147,8 +123,6 @@ ElevatedButton.icon(
     );
   }
 
-  
-
   Widget _menuButton(String label, IconData icon, {VoidCallback? onTap}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
@@ -166,3 +140,4 @@ ElevatedButton.icon(
     );
   }
 }
+
