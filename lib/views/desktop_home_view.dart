@@ -1,19 +1,22 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/gestures.dart';
+import '../config/config_provider.dart';
 import 'scheduler_view.dart';
 import 'robot_control_view.dart';
+import 'package:flutter/gestures.dart';
 import 'map_editor_view.dart';
+import 'settings_view.dart';
 
 class DesktopHomeView extends StatelessWidget {
   const DesktopHomeView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final config = ConfigProvider.of(context);
+
     return Scaffold(
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // Fondo de la app con la imagen fond.jpeg
           Image.asset(
             'lib/assets/fond.jpeg',
             fit: BoxFit.cover,
@@ -24,15 +27,13 @@ class DesktopHomeView extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Título centrado con contorno negro
                   Stack(
                     children: [
-                      // Contorno negro
                       Text(
                         'STARTERRA',
                         style: TextStyle(
                           fontFamily: 'Century_Gothic',
-                          fontSize: 150,
+                          fontSize: 120 * config.fontScale,
                           fontWeight: FontWeight.bold,
                           foreground: Paint()
                             ..style = PaintingStyle.stroke
@@ -40,14 +41,13 @@ class DesktopHomeView extends StatelessWidget {
                             ..color = Colors.black,
                         ),
                       ),
-                      // Relleno color
                       Text(
                         'STARTERRA',
                         style: TextStyle(
                           fontFamily: 'Century_Gothic',
-                          fontSize: 150,
+                          fontSize: 120 * config.fontScale,
                           fontWeight: FontWeight.bold,
-                          color: Colors.tealAccent.shade100.withOpacity(0.97),
+                          color: config.accentColor.withOpacity(0.97),
                           shadows: [
                             Shadow(
                               blurRadius: 18,
@@ -59,16 +59,17 @@ class DesktopHomeView extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 75),
+                  SizedBox(height: 60 * config.fontScale),
                   Wrap(
-                    spacing: 28,
-                    runSpacing: 28,
+                    spacing: 28 * config.fontScale,
+                    runSpacing: 28 * config.fontScale,
                     alignment: WrapAlignment.center,
                     children: [
                       AnimatedOptionCard(
                         icon: Icons.gamepad,
                         label: 'Control Manual',
-                        color: Colors.teal.shade700,
+                        color: config.accentColor,
+                        fontScale: config.fontScale,
                         onTap: () {
                           Navigator.push(
                             context,
@@ -81,7 +82,8 @@ class DesktopHomeView extends StatelessWidget {
                       AnimatedOptionCard(
                         icon: Icons.map,
                         label: 'Editor de Mapa',
-                        color: Colors.teal.shade700,
+                        color: config.accentColor,
+                        fontScale: config.fontScale,
                         onTap: () {
                           Navigator.push(
                             context,
@@ -94,7 +96,8 @@ class DesktopHomeView extends StatelessWidget {
                       AnimatedOptionCard(
                         icon: Icons.date_range,
                         label: 'Programar Ciclos',
-                        color: Colors.teal.shade700,
+                        color: config.accentColor,
+                        fontScale: config.fontScale,
                         onTap: () {
                           Navigator.push(
                             context,
@@ -106,6 +109,29 @@ class DesktopHomeView extends StatelessWidget {
                       ),
                     ],
                   ),
+                  SizedBox(height: 32 * config.fontScale),
+                  ElevatedButton.icon(
+ style: ElevatedButton.styleFrom(
+    backgroundColor: config.accentColor,
+    foregroundColor: Colors.black,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+    elevation: 8,
+    minimumSize: Size(56 * config.fontScale, 56 * config.fontScale),
+    padding: EdgeInsets.symmetric(horizontal: 20 * config.fontScale, vertical: 12 * config.fontScale),
+  ),
+  icon: Icon(Icons.settings, size: 28 * config.fontScale),
+  label: Text(
+    'Configuración',
+    style: TextStyle(
+      fontSize: 18 * config.fontScale,
+      fontWeight: FontWeight.bold,
+      fontFamily: 'Century_Gothic',
+    ),
+  ),
+  onPressed: () {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsView()));
+  },
+),
                 ],
               ),
             ),
@@ -120,6 +146,7 @@ class AnimatedOptionCard extends StatefulWidget {
   final IconData icon;
   final String label;
   final Color color;
+  final double fontScale;
   final VoidCallback? onTap;
 
   const AnimatedOptionCard({
@@ -127,6 +154,7 @@ class AnimatedOptionCard extends StatefulWidget {
     required this.icon,
     required this.label,
     required this.color,
+    required this.fontScale,
     this.onTap,
   });
 
@@ -134,16 +162,12 @@ class AnimatedOptionCard extends StatefulWidget {
   State<AnimatedOptionCard> createState() => _AnimatedOptionCardState();
 }
 
-// ...existing code...
 class _AnimatedOptionCardState extends State<AnimatedOptionCard>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scale;
   late Animation<double> _iconSize;
   bool _hovering = false;
-
-  // Color verde del logo STARTERRA
-  final Color starrterraGreen = const Color(0xFF00FFB0);
 
   @override
   void initState() {
@@ -206,18 +230,16 @@ class _AnimatedOptionCardState extends State<AnimatedOptionCard>
             return Transform.scale(
               scale: _scale.value,
               child: SizedBox(
-                width: 320,
-                height: 180,
+                width: 320 * widget.fontScale,
+                height: 180 * widget.fontScale,
                 child: Card(
                   elevation: _hovering ? 22 : 12,
-                  color: _hovering
-                      ? Colors.teal.shade900.withOpacity(0.85)
-                      : Colors.teal.shade800.withOpacity(0.65), // Fondo que combina
+                  color: Colors.teal.shade900.withOpacity(0.85),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(32),
                     side: BorderSide(
                       color: _hovering
-                          ? starrterraGreen.withOpacity(0.7)
+                          ? widget.color.withOpacity(0.7)
                           : Colors.teal.shade700.withOpacity(0.5),
                       width: _hovering ? 4 : 2,
                     ),
@@ -229,13 +251,13 @@ class _AnimatedOptionCardState extends State<AnimatedOptionCard>
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(widget.icon, size: _iconSize.value, color: starrterraGreen),
-                          const SizedBox(height: 12),
+                          Icon(widget.icon, size: _iconSize.value * widget.fontScale, color: widget.color),
+                          SizedBox(height: 12 * widget.fontScale),
                           Text(
                             widget.label,
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              fontSize: 26,
+                              fontSize: 18 * widget.fontScale,
                               fontWeight: FontWeight.w700,
                               color: Colors.tealAccent.shade100,
                               fontFamily: 'Century_Gothic',

@@ -2,6 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'dart:math';
+import '../config/config_provider.dart';
+import '../config/app_config.dart';
+import 'settings_view.dart';
 
 class ManualControlView extends StatefulWidget {
   const ManualControlView({super.key});
@@ -83,17 +86,15 @@ class _ManualControlViewState extends State<ManualControlView> {
     super.dispose();
   }
 
-  // --- Joystick State ---
   Offset _joystickOffset = Offset.zero;
-  static const double _joystickRadius = 140; // Más grande
-  static const double _knobRadius = 50;      // Más grande
+  static const double _joystickRadius = 140;
+  static const double _knobRadius = 50;
 
   void _onJoystickChanged(Offset offset) {
     setState(() {
       _joystickOffset = offset;
     });
 
-    // Determinar dirección
     if (offset.distance < 15) {
       _setMovimiento('Quieto');
       return;
@@ -102,9 +103,9 @@ class _ManualControlViewState extends State<ManualControlView> {
     if (angle >= -pi / 4 && angle < pi / 4) {
       _setMovimiento('Derecha');
     } else if (angle >= pi / 4 && angle < 3 * pi / 4) {
-      _setMovimiento('Retrocediendo'); 
+      _setMovimiento('Retrocediendo');
     } else if (angle >= -3 * pi / 4 && angle < -pi / 4) {
-      _setMovimiento('Avanzando'); 
+      _setMovimiento('Avanzando');
     } else {
       _setMovimiento('Izquierda');
     }
@@ -117,7 +118,7 @@ class _ManualControlViewState extends State<ManualControlView> {
     _setMovimiento('Quieto');
   }
 
-  Widget _buildJoystick() {
+  Widget _buildJoystick(AppConfig config) {
     return GestureDetector(
       onPanUpdate: (details) {
         final local = details.localPosition - Offset(_joystickRadius, _joystickRadius);
@@ -136,7 +137,6 @@ class _ManualControlViewState extends State<ManualControlView> {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            // Fondo con gradiente y sombra
             Container(
               width: _joystickRadius * 2,
               height: _joystickRadius * 2,
@@ -144,7 +144,7 @@ class _ManualControlViewState extends State<ManualControlView> {
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: [
-                    Colors.tealAccent.shade100.withOpacity(0.7),
+                    config.accentColor.withOpacity(0.7),
                     Colors.teal.shade700.withOpacity(0.7),
                     Colors.black.withOpacity(0.7)
                   ],
@@ -158,30 +158,29 @@ class _ManualControlViewState extends State<ManualControlView> {
                     spreadRadius: 4,
                   ),
                 ],
-                border: Border.all(color: Colors.tealAccent.shade100, width: 4),
+                border: Border.all(color: config.accentColor, width: 4),
               ),
               child: Stack(
                 children: [
                   Align(
                     alignment: Alignment.topCenter,
-                    child: Icon(Icons.arrow_upward, color: Colors.white70, size: 60),
+                    child: Icon(Icons.arrow_upward, color: Colors.white70, size: 60 * config.fontScale),
                   ),
                   Align(
                     alignment: Alignment.bottomCenter,
-                    child: Icon(Icons.arrow_downward, color: Colors.white70, size: 60),
+                    child: Icon(Icons.arrow_downward, color: Colors.white70, size: 60 * config.fontScale),
                   ),
                   Align(
                     alignment: Alignment.centerLeft,
-                    child: Icon(Icons.arrow_back, color: Colors.white70, size: 60),
+                    child: Icon(Icons.arrow_back, color: Colors.white70, size: 60 * config.fontScale),
                   ),
                   Align(
                     alignment: Alignment.centerRight,
-                    child: Icon(Icons.arrow_forward, color: Colors.white70, size: 60),
+                    child: Icon(Icons.arrow_forward, color: Colors.white70, size: 60 * config.fontScale),
                   ),
                 ],
               ),
             ),
-            // Knob con efecto de brillo
             Positioned(
               left: _joystickRadius + _joystickOffset.dx - _knobRadius,
               top: _joystickRadius + _joystickOffset.dy - _knobRadius,
@@ -191,7 +190,7 @@ class _ManualControlViewState extends State<ManualControlView> {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: LinearGradient(
-                    colors: [Colors.white, Colors.tealAccent.shade100],
+                    colors: [Colors.white, config.accentColor],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -205,7 +204,7 @@ class _ManualControlViewState extends State<ManualControlView> {
                   border: Border.all(color: Colors.white, width: 3),
                 ),
                 child: Center(
-                  child: Icon(Icons.circle, color: Colors.teal.shade900, size: 44),
+                  child: Icon(Icons.circle, color: Colors.teal.shade900, size: 44 * config.fontScale),
                 ),
               ),
             ),
@@ -217,12 +216,13 @@ class _ManualControlViewState extends State<ManualControlView> {
 
   @override
   Widget build(BuildContext context) {
+    final config = ConfigProvider.of(context);
+
     final content = Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          // Botón de regresar al menú principal
           Align(
             alignment: Alignment.centerLeft,
             child: ElevatedButton.icon(
@@ -230,14 +230,14 @@ class _ManualControlViewState extends State<ManualControlView> {
                 Navigator.pop(context);
               },
               icon: const Icon(Icons.arrow_back),
-              label: const Text('Menú Principal'),
+              label: Text('Menú Principal', style: TextStyle(fontSize: 22 * config.fontScale)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.teal.shade700,
-                foregroundColor: Colors.tealAccent.shade100,
-                textStyle: const TextStyle(fontSize: 22, fontFamily: 'Century_Gothic'),
+                foregroundColor: config.accentColor,
+                textStyle: TextStyle(fontSize: 22 * config.fontScale, fontFamily: 'Century_Gothic'),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 elevation: 8,
-                minimumSize: const Size(200, 60),
+                minimumSize: Size(200 * config.fontScale, 60 * config.fontScale),
               ),
             ),
           ),
@@ -245,9 +245,9 @@ class _ManualControlViewState extends State<ManualControlView> {
             'CONTROL MANUAL',
             style: TextStyle(
               fontFamily: 'Century_Gothic',
-              fontSize: 64,
+              fontSize: 64 * config.fontScale,
               fontWeight: FontWeight.bold,
-              color: Colors.tealAccent.shade100,
+              color: config.accentColor,
               shadows: [
                 Shadow(
                   blurRadius: 10,
@@ -257,7 +257,7 @@ class _ManualControlViewState extends State<ManualControlView> {
               ],
             ),
           ),
-          const SizedBox(height: 32),
+          SizedBox(height: 32 * config.fontScale),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -266,29 +266,28 @@ class _ManualControlViewState extends State<ManualControlView> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    // Flechas WASD táctiles
                     Column(
                       children: [
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
-                          children: [_controlButton(Icons.arrow_upward, 'Avanzando')],
+                          children: [_controlButton(Icons.arrow_upward, 'Avanzando', config)],
                         ),
-                        const SizedBox(height: 18),
+                        SizedBox(height: 18 * config.fontScale),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            _controlButton(Icons.arrow_back, 'Izquierda'),
-                            const SizedBox(width: 24),
-                            _controlButton(Icons.stop, 'Quieto'),
-                            const SizedBox(width: 24),
-                            _controlButton(Icons.arrow_forward, 'Derecha'),
+                            _controlButton(Icons.arrow_back, 'Izquierda', config),
+                            SizedBox(width: 24 * config.fontScale),
+                            _controlButton(Icons.stop, 'Quieto', config),
+                            SizedBox(width: 24 * config.fontScale),
+                            _controlButton(Icons.arrow_forward, 'Derecha', config),
                           ],
                         ),
-                        const SizedBox(height: 18),
+                        SizedBox(height: 18 * config.fontScale),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            _controlButton(Icons.arrow_downward, 'Retrocediendo'),
+                            _controlButton(Icons.arrow_downward, 'Retrocediendo', config),
                           ],
                         ),
                       ],
@@ -296,27 +295,26 @@ class _ManualControlViewState extends State<ManualControlView> {
                   ],
                 ),
               ),
-              const SizedBox(width: 48),
-              // Joystick a la derecha
+              SizedBox(width: 48 * config.fontScale),
               Expanded(
                 flex: 1,
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text('Joystick',
+                    Text('Joystick',
                         style: TextStyle(
-                          fontSize: 32,
+                          fontSize: 32 * config.fontScale,
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
                         )),
-                    const SizedBox(height: 28),
-                    _buildJoystick(),
+                    SizedBox(height: 28 * config.fontScale),
+                    _buildJoystick(config),
                   ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 48),
+          SizedBox(height: 48 * config.fontScale),
           _toggleButton(
             iconOn: Icons.build,
             iconOff: Icons.build_circle,
@@ -324,13 +322,14 @@ class _ManualControlViewState extends State<ManualControlView> {
             labelOn: 'Apagar Taladro',
             labelOff: 'Encender Taladro',
             onTap: _toggleTaladro,
+            config: config,
           ),
-          const SizedBox(height: 32),
+          SizedBox(height: 32 * config.fontScale),
           Text(
             'Compartimento semilla: ${_compartimentoAbierto ? 'ABIERTO' : 'CERRADO'}',
-            style: const TextStyle(fontSize: 32, color: Colors.white, fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: 32 * config.fontScale, color: Colors.white, fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16 * config.fontScale),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -338,32 +337,32 @@ class _ManualControlViewState extends State<ManualControlView> {
                 onPressed: _abrirCompartimento,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.teal.shade700,
-                  foregroundColor: Colors.tealAccent.shade100,
-                  minimumSize: const Size(180, 60),
-                  textStyle: const TextStyle(fontSize: 24, fontFamily: 'Century_Gothic'),
+                  foregroundColor: config.accentColor,
+                  minimumSize: Size(180 * config.fontScale, 60 * config.fontScale),
+                  textStyle: TextStyle(fontSize: 24 * config.fontScale, fontFamily: 'Century_Gothic'),
                 ),
-                child: const Text('Abrir'),
+                child: Text('Abrir', style: TextStyle(fontSize: 24 * config.fontScale)),
               ),
-              const SizedBox(width: 32),
+              SizedBox(width: 32 * config.fontScale),
               ElevatedButton(
                 onPressed: _cerrarCompartimento,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.teal.shade700,
-                  foregroundColor: Colors.tealAccent.shade100,
-                  minimumSize: const Size(180, 60),
-                  textStyle: const TextStyle(fontSize: 24, fontFamily: 'Century_Gothic'),
+                  foregroundColor: config.accentColor,
+                  minimumSize: Size(180 * config.fontScale, 60 * config.fontScale),
+                  textStyle: TextStyle(fontSize: 24 * config.fontScale, fontFamily: 'Century_Gothic'),
                 ),
-                child: const Text('Cerrar'),
+                child: Text('Cerrar', style: TextStyle(fontSize: 24 * config.fontScale)),
               ),
             ],
           ),
-          const SizedBox(height: 24),
-          const Text(
+          SizedBox(height: 24 * config.fontScale),
+          Text(
             'MOVIMIENTO WASD SOLAMENTE PARA DESKTOP',
             style: TextStyle(
               fontStyle: FontStyle.italic,
               color: Colors.white70,
-              fontSize: 28,
+              fontSize: 28 * config.fontScale,
               fontWeight: FontWeight.bold,
               letterSpacing: 1.2,
               shadows: [
@@ -375,6 +374,29 @@ class _ManualControlViewState extends State<ManualControlView> {
               ],
             ),
           ),
+          SizedBox(height: 16 * config.fontScale),
+          ElevatedButton.icon(
+  style: ElevatedButton.styleFrom(
+    backgroundColor: config.accentColor,
+    foregroundColor: Colors.black,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+    elevation: 8,
+    minimumSize: Size(56 * config.fontScale, 56 * config.fontScale),
+    padding: EdgeInsets.symmetric(horizontal: 20 * config.fontScale, vertical: 12 * config.fontScale),
+  ),
+  icon: Icon(Icons.settings, size: 28 * config.fontScale),
+  label: Text(
+    'Configuración',
+    style: TextStyle(
+      fontSize: 18 * config.fontScale,
+      fontWeight: FontWeight.bold,
+      fontFamily: 'Century_Gothic',
+    ),
+  ),
+  onPressed: () {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsView()));
+  },
+),
         ],
       ),
     );
@@ -403,18 +425,18 @@ class _ManualControlViewState extends State<ManualControlView> {
     );
   }
 
-  Widget _controlButton(IconData icon, String label) {
+  Widget _controlButton(IconData icon, String label, AppConfig config) {
     return ElevatedButton(
       onPressed: () => _setMovimiento(label),
       style: ElevatedButton.styleFrom(
         backgroundColor: Colors.black.withOpacity(0.7),
-        foregroundColor: Colors.tealAccent.shade100,
-        minimumSize: const Size(120, 120),
-        textStyle: const TextStyle(fontSize: 28, fontFamily: 'Century_Gothic'),
+        foregroundColor: config.accentColor,
+        minimumSize: Size(120 * config.fontScale, 120 * config.fontScale),
+        textStyle: TextStyle(fontSize: 28 * config.fontScale, fontFamily: 'Century_Gothic'),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
         elevation: 10,
       ),
-      child: Icon(icon, size: 54),
+      child: Icon(icon, size: 54 * config.fontScale),
     );
   }
 
@@ -425,16 +447,17 @@ class _ManualControlViewState extends State<ManualControlView> {
     required String labelOn,
     required String labelOff,
     required VoidCallback onTap,
+    required AppConfig config,
   }) {
     return ElevatedButton.icon(
       onPressed: onTap,
-      icon: Icon(active ? iconOn : iconOff, size: 36),
-      label: Text(active ? labelOn : labelOff),
+      icon: Icon(active ? iconOn : iconOff, size: 36 * config.fontScale),
+      label: Text(active ? labelOn : labelOff, style: TextStyle(fontSize: 28 * config.fontScale)),
       style: ElevatedButton.styleFrom(
         backgroundColor: active ? Colors.red.shade700 : Colors.teal.shade700,
-        foregroundColor: Colors.tealAccent.shade100,
-        minimumSize: const Size(320, 80),
-        textStyle: const TextStyle(fontSize: 28, fontFamily: 'Century_Gothic'),
+        foregroundColor: config.accentColor,
+        minimumSize: Size(320 * config.fontScale, 80 * config.fontScale),
+        textStyle: TextStyle(fontSize: 28 * config.fontScale, fontFamily: 'Century_Gothic'),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
         elevation: 10,
       ),

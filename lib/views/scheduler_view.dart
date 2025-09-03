@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
+import '../config/config_provider.dart';
+import 'settings_view.dart';
 
 class SchedulerView extends StatefulWidget {
   const SchedulerView({super.key});
+
+
 
   @override
   State<SchedulerView> createState() => _SchedulerViewState();
@@ -117,6 +121,7 @@ class _SchedulerViewState extends State<SchedulerView> {
 
   @override
   Widget build(BuildContext context) {
+    final config = ConfigProvider.of(context);
     return Scaffold(
       body: Stack(
         fit: StackFit.expand,
@@ -264,6 +269,29 @@ class _SchedulerViewState extends State<SchedulerView> {
                               ),
                             ),
                             const SizedBox(height: 16),
+                            
+                            ElevatedButton.icon(
+  style: ElevatedButton.styleFrom(
+    backgroundColor: config.accentColor,
+    foregroundColor: Colors.black,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+    elevation: 8,
+    minimumSize: Size(56 * config.fontScale, 56 * config.fontScale),
+    padding: EdgeInsets.symmetric(horizontal: 20 * config.fontScale, vertical: 12 * config.fontScale),
+  ),
+  icon: Icon(Icons.settings, size: 28 * config.fontScale),
+  label: Text(
+    'Configuración',
+    style: TextStyle(
+      fontSize: 18 * config.fontScale,
+      fontWeight: FontWeight.bold,
+      fontFamily: 'Century_Gothic',
+    ),
+  ),
+  onPressed: () {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsView()));
+  },
+),
                             if (_selectedDay != null) ...[
                               Text(
                                 'Eventos para ${_selectedDay!.day}/${_selectedDay!.month}/${_selectedDay!.year}',
