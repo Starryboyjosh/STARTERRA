@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import '../config/config_provider.dart';
+import '../config/app_config.dart';
 
 class SettingsView extends StatelessWidget {
   const SettingsView({super.key});
@@ -8,66 +10,81 @@ class SettingsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final config = ConfigProvider.of(context);
 
+    void pickColor(Color currentColor, Function(Color) onColorChanged) {
+      showDialog(
+        context: context,
+        builder: (context) {
+          Color tempColor = currentColor;
+          return AlertDialog(
+            title: const Text('Selecciona un color'),
+            content: SingleChildScrollView(
+              child: ColorPicker(
+                pickerColor: tempColor,
+                onColorChanged: (color) => tempColor = color,
+                enableAlpha: false,
+                showLabel: true,
+              ),
+            ),
+            actions: [
+              TextButton(
+                child: const Text('Cancelar'),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+              ElevatedButton(
+                child: const Text('Aceptar'),
+                onPressed: () {
+                  onColorChanged(tempColor);
+                  Navigator.of(context).pop();
+                },
+              ),
+            ],
+          );
+        },
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(
-        title: Text('Configuración', style: TextStyle(fontSize: 24 * config.fontScale)),
+        title: const Text('Configuración'),
         backgroundColor: config.accentColor,
+        foregroundColor: config.textColor,
       ),
       body: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Tamaño de letra', style: TextStyle(fontSize: 20 * config.fontScale)),
-            Slider(
-              value: config.fontScale,
-              min: 0.8,
-              max: 2.0,
-              divisions: 12,
-              label: config.fontScale.toStringAsFixed(2),
-              onChanged: (v) => config.setFontScale(v),
+            ListTile(
+              title: const Text('Color de la interfaz'),
+              trailing: CircleAvatar(backgroundColor: config.accentColor),
+              onTap: () => pickColor(config.accentColor, config.setAccentColor),
             ),
-            const SizedBox(height: 32),
-            Text('Color principal', style: TextStyle(fontSize: 20 * config.fontScale)),
-            Row(
-              children: [
-                _colorDot(context, Colors.tealAccent, config),
-                _colorDot(context, Colors.orangeAccent, config),
-                _colorDot(context, Colors.purpleAccent, config),
-                _colorDot(context, Colors.greenAccent, config),
-              ],
+            ListTile(
+              title: const Text('Color de las letras'),
+              trailing: CircleAvatar(backgroundColor: config.textColor),
+              onTap: () => pickColor(config.textColor, config.setTextColor),
             ),
-            const SizedBox(height: 32),
-            Row(
-              children: [
-                Text('Modo oscuro', style: TextStyle(fontSize: 20 * config.fontScale)),
-                Switch(
-                  value: config.darkMode,
-                  onChanged: (_) => config.toggleDarkMode(),
-                  activeColor: config.accentColor,
-                ),
-              ],
+            ListTile(
+              title: const Text('Modo oscuro'),
+              trailing: Switch(
+                value: config.darkMode,
+                onChanged: (_) => config.toggleDarkMode(),
+                activeColor: config.accentColor,
+              ),
+            ),
+            ListTile(
+              title: const Text('Tamaño de fuente'),
+              subtitle: Slider(
+                value: config.fontScale,
+                min: AppConfig.minFontScale,
+                max: AppConfig.maxFontScale,
+                divisions: 7,
+                label: config.fontScale.toStringAsFixed(2),
+                onChanged: (value) => config.setFontScale(value),
+                activeColor: config.accentColor,
+              ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _colorDot(BuildContext context, Color color, config) {
-    return GestureDetector(
-      onTap: () => config.setAccentColor(color),
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 8),
-        width: 32,
-        height: 32,
-        decoration: BoxDecoration(
-          color: color,
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: config.accentColor == color ? Colors.black : Colors.transparent,
-            width: 3,
-          ),
         ),
       ),
     );

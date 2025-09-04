@@ -6,8 +6,37 @@ import 'package:flutter/gestures.dart';
 import 'map_editor_view.dart';
 import 'settings_view.dart';
 
-class DesktopHomeView extends StatelessWidget {
+class DesktopHomeView extends StatefulWidget {
   const DesktopHomeView({super.key});
+
+  @override
+  State<DesktopHomeView> createState() => _DesktopHomeViewState();
+}
+
+class _DesktopHomeViewState extends State<DesktopHomeView>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _fadeController;
+  late Animation<double> _fadeAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _fadeController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1300),
+    );
+    _fadeAnimation = CurvedAnimation(
+      parent: _fadeController,
+      curve: Curves.easeIn,
+    );
+    _fadeController.forward();
+  }
+
+  @override
+  void dispose() {
+    _fadeController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -17,122 +46,137 @@ class DesktopHomeView extends StatelessWidget {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(
-            'lib/assets/fond.jpeg',
-            fit: BoxFit.cover,
-          ),
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Stack(
-                    children: [
-                      Text(
-                        'STARTERRA',
-                        style: TextStyle(
-                          fontFamily: 'Century_Gothic',
-                          fontSize: 120 * config.fontScale,
-                          fontWeight: FontWeight.bold,
-                          foreground: Paint()
-                            ..style = PaintingStyle.stroke
-                            ..strokeWidth = 8
-                            ..color = Colors.black,
+          Image.asset('lib/assets/fond.jpeg', fit: BoxFit.cover),
+          Container(color: Colors.black.withOpacity(0.5)),
+          FadeTransition(
+            opacity: _fadeAnimation,
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Stack(
+                      children: [
+                        Text(
+                          'STARTERRA',
+                          style: TextStyle(
+                            fontFamily: 'Century_Gothic',
+                            fontSize: 120 * config.fontScale,
+                            fontWeight: FontWeight.bold,
+                            foreground:
+                                Paint()
+                                  ..style = PaintingStyle.stroke
+                                  ..strokeWidth = 8
+                                  ..color = Colors.black,
+                          ),
+                        ),
+                        Text(
+                          'STARTERRA',
+                          style: TextStyle(
+                            fontFamily: 'Century_Gothic',
+                            fontSize: 120 * config.fontScale,
+                            fontWeight: FontWeight.bold,
+                            color: config.accentColor.withOpacity(0.97),
+                            shadows: [
+                              Shadow(
+                                blurRadius: 18,
+                                color: Colors.black.withOpacity(0.6),
+                                offset: const Offset(3, 6),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 60 * config.fontScale),
+                    Wrap(
+                      spacing: 28 * config.fontScale,
+                      runSpacing: 28 * config.fontScale,
+                      alignment: WrapAlignment.center,
+                      children: [
+                        AnimatedOptionCard(
+                          icon: Icons.gamepad,
+                          label: 'Control Manual',
+                          color: config.accentColor,
+                          fontScale: config.fontScale,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const ManualControlView(),
+                              ),
+                            );
+                          },
+                        ),
+                        AnimatedOptionCard(
+                          icon: Icons.map,
+                          label: 'Editor de Mapa',
+                          color: config.accentColor,
+                          fontScale: config.fontScale,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const MapEditorView(),
+                              ),
+                            );
+                          },
+                        ),
+                        AnimatedOptionCard(
+                          icon: Icons.date_range,
+                          label: 'Programar Ciclos',
+                          color: config.accentColor,
+                          fontScale: config.fontScale,
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const SchedulerView(),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 32 * config.fontScale),
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: config.accentColor,
+                        foregroundColor: Colors.black,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        elevation: 8,
+                        minimumSize: Size(
+                          56 * config.fontScale,
+                          56 * config.fontScale,
+                        ),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 20 * config.fontScale,
+                          vertical: 12 * config.fontScale,
                         ),
                       ),
-                      Text(
-                        'STARTERRA',
+                      icon: Icon(Icons.settings, size: 28 * config.fontScale),
+                      label: Text(
+                        'Configuración',
                         style: TextStyle(
-                          fontFamily: 'Century_Gothic',
-                          fontSize: 120 * config.fontScale,
+                          fontSize: 18 * config.fontScale,
                           fontWeight: FontWeight.bold,
-                          color: config.accentColor.withOpacity(0.97),
-                          shadows: [
-                            Shadow(
-                              blurRadius: 18,
-                              color: Colors.black.withOpacity(0.6),
-                              offset: const Offset(3, 6),
-                            ),
-                          ],
+                          fontFamily: 'Century_Gothic',
                         ),
                       ),
-                    ],
-                  ),
-                  SizedBox(height: 60 * config.fontScale),
-                  Wrap(
-                    spacing: 28 * config.fontScale,
-                    runSpacing: 28 * config.fontScale,
-                    alignment: WrapAlignment.center,
-                    children: [
-                      AnimatedOptionCard(
-                        icon: Icons.gamepad,
-                        label: 'Control Manual',
-                        color: config.accentColor,
-                        fontScale: config.fontScale,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const ManualControlView(),
-                            ),
-                          );
-                        },
-                      ),
-                      AnimatedOptionCard(
-                        icon: Icons.map,
-                        label: 'Editor de Mapa',
-                        color: config.accentColor,
-                        fontScale: config.fontScale,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const MapEditorView(),
-                            ),
-                          );
-                        },
-                      ),
-                      AnimatedOptionCard(
-                        icon: Icons.date_range,
-                        label: 'Programar Ciclos',
-                        color: config.accentColor,
-                        fontScale: config.fontScale,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const SchedulerView(),
-                            ),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 32 * config.fontScale),
-                  ElevatedButton.icon(
- style: ElevatedButton.styleFrom(
-    backgroundColor: config.accentColor,
-    foregroundColor: Colors.black,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-    elevation: 8,
-    minimumSize: Size(56 * config.fontScale, 56 * config.fontScale),
-    padding: EdgeInsets.symmetric(horizontal: 20 * config.fontScale, vertical: 12 * config.fontScale),
-  ),
-  icon: Icon(Icons.settings, size: 28 * config.fontScale),
-  label: Text(
-    'Configuración',
-    style: TextStyle(
-      fontSize: 18 * config.fontScale,
-      fontWeight: FontWeight.bold,
-      fontFamily: 'Century_Gothic',
-    ),
-  ),
-  onPressed: () {
-    Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsView()));
-  },
-),
-                ],
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const SettingsView(),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -238,9 +282,10 @@ class _AnimatedOptionCardState extends State<AnimatedOptionCard>
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(32),
                     side: BorderSide(
-                      color: _hovering
-                          ? widget.color.withOpacity(0.7)
-                          : Colors.teal.shade700.withOpacity(0.5),
+                      color:
+                          _hovering
+                              ? widget.color.withOpacity(0.7)
+                              : Colors.teal.shade700.withOpacity(0.5),
                       width: _hovering ? 4 : 2,
                     ),
                   ),
@@ -251,7 +296,11 @@ class _AnimatedOptionCardState extends State<AnimatedOptionCard>
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(widget.icon, size: _iconSize.value * widget.fontScale, color: widget.color),
+                          Icon(
+                            widget.icon,
+                            size: _iconSize.value * widget.fontScale,
+                            color: widget.color,
+                          ),
                           SizedBox(height: 12 * widget.fontScale),
                           Text(
                             widget.label,
