@@ -478,7 +478,7 @@ class _ManualControlViewState extends State<ManualControlView>
       style: ElevatedButton.styleFrom(
         backgroundColor: active ? Colors.red.shade700 : Colors.teal.shade700,
         foregroundColor: config.accentColor,
-        minimumSize: Size(320 * config.fontScale, 80 * config.fontScale),
+        minimumSize: Size(180 * config.fontScale, 60 * config.fontScale), // tamaño compacto
         textStyle: TextStyle(
           fontSize: 28 * config.fontScale,
           fontFamily: 'Century_Gothic',
@@ -627,7 +627,7 @@ class _ManualControlViewState extends State<ManualControlView>
                 ),
               ],
             ),
-            SizedBox(height: 48 * config.fontScale),
+            SizedBox(height: 24 * config.fontScale),
             _toggleButton(
               iconOn: Icons.build,
               iconOff: Icons.build_circle,
@@ -647,6 +647,7 @@ class _ManualControlViewState extends State<ManualControlView>
               ),
             ),
             SizedBox(height: 16 * config.fontScale),
+            // Nuevo bloque de botones más pequeños y menos redondeados
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -656,37 +657,43 @@ class _ManualControlViewState extends State<ManualControlView>
                     backgroundColor: Colors.teal.shade700,
                     foregroundColor: config.accentColor,
                     minimumSize: Size(
-                      180 * config.fontScale,
-                      60 * config.fontScale,
+                      100 * config.fontScale, // más pequeño
+                      40 * config.fontScale,  // más bajo
                     ),
                     textStyle: TextStyle(
-                      fontSize: 24 * config.fontScale,
+                      fontSize: 18 * config.fontScale, // más pequeño
                       fontFamily: 'Century_Gothic',
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18), // menos redondeado
                     ),
                   ),
                   child: Text(
                     'Abrir',
-                    style: TextStyle(fontSize: 24 * config.fontScale),
+                    style: TextStyle(fontSize: 18 * config.fontScale),
                   ),
                 ),
-                SizedBox(width: 32 * config.fontScale),
+                SizedBox(width: 18 * config.fontScale), // menos separación
                 ElevatedButton(
                   onPressed: _cerrarCompartimento,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.teal.shade700,
                     foregroundColor: config.accentColor,
                     minimumSize: Size(
-                      180 * config.fontScale,
-                      60 * config.fontScale,
+                      100 * config.fontScale,
+                      40 * config.fontScale,
                     ),
                     textStyle: TextStyle(
-                      fontSize: 24 * config.fontScale,
+                      fontSize: 18 * config.fontScale,
                       fontFamily: 'Century_Gothic',
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
                     ),
                   ),
                   child: Text(
                     'Cerrar',
-                    style: TextStyle(fontSize: 24 * config.fontScale),
+                    style: TextStyle(fontSize: 18 * config.fontScale),
                   ),
                 ),
               ],
@@ -742,7 +749,7 @@ class _ManualControlViewState extends State<ManualControlView>
             ),
           ],
         ),
-      ),
+      )
     );
 
     return Scaffold(
@@ -753,14 +760,15 @@ class _ManualControlViewState extends State<ManualControlView>
           Container(color: Colors.black.withOpacity(0.5)),
           _isDesktop
               ? RawKeyboardListener(
-                focusNode: _focusNode,
-                autofocus: true,
-                onKey: _handleKey,
-                child: content,
-              )
+                  focusNode: _focusNode,
+                  autofocus: true,
+                  onKey: _handleKey,
+                  child: content,
+                )
               : content,
         ],
       ),
     );
   }
 }
+
