@@ -501,8 +501,9 @@ class _ManualControlViewState extends State<ManualControlView>
       opacity: _fadeAnimation,
       child: Padding(
         padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        child: ListView(
+          shrinkWrap: true,
+          padding: EdgeInsets.zero,
           children: [
             Align(
               alignment: Alignment.centerLeft,
