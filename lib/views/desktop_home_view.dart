@@ -1,8 +1,8 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import '../config/config_provider.dart';
 import 'scheduler_view.dart';
 import 'robot_control_view.dart';
-import 'package:flutter/gestures.dart';
 import 'map_editor_view.dart';
 import 'settings_view.dart';
 
@@ -38,9 +38,33 @@ class _DesktopHomeViewState extends State<DesktopHomeView>
     super.dispose();
   }
 
+  // --- FUNCIÓN PARA ABRIR CMD ---
+  Future<void> _openCmd() async {
+    try {
+      if (Platform.isWindows) {
+        await Process.run(
+          'start',
+          ['cmd.exe', '/k'],
+          runInShell: true,
+        );
+        print('CMD abierto');
+      } else if (Platform.isLinux || Platform.isMacOS) {
+        await Process.start(
+          'x-terminal-emulator',
+          [],
+          mode: ProcessStartMode.detached,
+        );
+      }
+    } catch (e) {
+      debugPrint('Error abriendo CMD: $e');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final config = ConfigProvider.of(context);
+    final fontScale = config?.fontScale ?? 1.0;
+    final accentColor = config?.accentColor ?? Colors.tealAccent;
 
     return Scaffold(
       body: Stack(
@@ -56,28 +80,28 @@ class _DesktopHomeViewState extends State<DesktopHomeView>
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
+                    // --- Título STARTERRA ---
                     Stack(
                       children: [
                         Text(
                           'STARTERRA',
                           style: TextStyle(
                             fontFamily: 'Century_Gothic',
-                            fontSize: 120 * config.fontScale,
+                            fontSize: 120 * fontScale,
                             fontWeight: FontWeight.bold,
-                            foreground:
-                                Paint()
-                                  ..style = PaintingStyle.stroke
-                                  ..strokeWidth = 8
-                                  ..color = Colors.black,
+                            foreground: Paint()
+                              ..style = PaintingStyle.stroke
+                              ..strokeWidth = 8
+                              ..color = Colors.black,
                           ),
                         ),
                         Text(
                           'STARTERRA',
                           style: TextStyle(
                             fontFamily: 'Century_Gothic',
-                            fontSize: 120 * config.fontScale,
+                            fontSize: 120 * fontScale,
                             fontWeight: FontWeight.bold,
-                            color: config.accentColor.withOpacity(0.97),
+                            color: accentColor.withOpacity(0.97),
                             shadows: [
                               Shadow(
                                 blurRadius: 18,
@@ -89,17 +113,19 @@ class _DesktopHomeViewState extends State<DesktopHomeView>
                         ),
                       ],
                     ),
-                    SizedBox(height: 60 * config.fontScale),
+                    SizedBox(height: 60 * fontScale),
+
+                    // --- Tarjetas ---
                     Wrap(
-                      spacing: 28 * config.fontScale,
-                      runSpacing: 28 * config.fontScale,
+                      spacing: 28 * fontScale,
+                      runSpacing: 28 * fontScale,
                       alignment: WrapAlignment.center,
                       children: [
                         AnimatedOptionCard(
                           icon: Icons.gamepad,
                           label: 'Control Manual',
-                          color: config.accentColor,
-                          fontScale: config.fontScale,
+                          color: accentColor,
+                          fontScale: fontScale,
                           onTap: () {
                             Navigator.push(
                               context,
@@ -112,8 +138,8 @@ class _DesktopHomeViewState extends State<DesktopHomeView>
                         AnimatedOptionCard(
                           icon: Icons.map,
                           label: 'Editor de Mapa',
-                          color: config.accentColor,
-                          fontScale: config.fontScale,
+                          color: accentColor,
+                          fontScale: fontScale,
                           onTap: () {
                             Navigator.push(
                               context,
@@ -126,8 +152,8 @@ class _DesktopHomeViewState extends State<DesktopHomeView>
                         AnimatedOptionCard(
                           icon: Icons.date_range,
                           label: 'Programar Ciclos',
-                          color: config.accentColor,
-                          fontScale: config.fontScale,
+                          color: accentColor,
+                          fontScale: fontScale,
                           onTap: () {
                             Navigator.push(
                               context,
@@ -139,29 +165,31 @@ class _DesktopHomeViewState extends State<DesktopHomeView>
                         ),
                       ],
                     ),
-                    SizedBox(height: 32 * config.fontScale),
+                    SizedBox(height: 32 * fontScale),
+
+                    // --- Botón Configuración ---
                     ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: config.accentColor,
+                        backgroundColor: accentColor,
                         foregroundColor: Colors.black,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(24),
                         ),
                         elevation: 8,
                         minimumSize: Size(
-                          56 * config.fontScale,
-                          56 * config.fontScale,
+                          56 * fontScale,
+                          56 * fontScale,
                         ),
                         padding: EdgeInsets.symmetric(
-                          horizontal: 20 * config.fontScale,
-                          vertical: 12 * config.fontScale,
+                          horizontal: 20 * fontScale,
+                          vertical: 12 * fontScale,
                         ),
                       ),
-                      icon: Icon(Icons.settings, size: 28 * config.fontScale),
+                      icon: Icon(Icons.settings, size: 28 * fontScale),
                       label: Text(
                         'Configuración',
                         style: TextStyle(
-                          fontSize: 18 * config.fontScale,
+                          fontSize: 18 * fontScale,
                           fontWeight: FontWeight.bold,
                           fontFamily: 'Century_Gothic',
                         ),
@@ -175,6 +203,38 @@ class _DesktopHomeViewState extends State<DesktopHomeView>
                         );
                       },
                     ),
+
+                    // --- Botón Abrir CMD ---
+                    SizedBox(height: 16 * fontScale),
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.blueGrey,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        elevation: 8,
+                        minimumSize: Size(
+                          56 * fontScale,
+                          56 * fontScale,
+                        ),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 20 * fontScale,
+                          vertical: 12 * fontScale,
+                        ),
+                      ),
+                      icon: Icon(Icons.terminal, size: 28 * fontScale),
+                      label: Text(
+                        'Abrir CMD',
+                        style: TextStyle(
+                          fontSize: 18 * fontScale,
+                          fontWeight: FontWeight.bold,
+                          fontFamily: 'Century_Gothic',
+                        ),
+                      ),
+                      onPressed: _openCmd,
+    
+                    ),
                   ],
                 ),
               ),
@@ -186,6 +246,7 @@ class _DesktopHomeViewState extends State<DesktopHomeView>
   }
 }
 
+// --- AnimatedOptionCard simplificada ---
 class AnimatedOptionCard extends StatefulWidget {
   final IconData icon;
   final String label;
@@ -211,7 +272,6 @@ class _AnimatedOptionCardState extends State<AnimatedOptionCard>
   late AnimationController _controller;
   late Animation<double> _scale;
   late Animation<double> _iconSize;
-  bool _hovering = false;
 
   @override
   void initState() {
@@ -219,8 +279,6 @@ class _AnimatedOptionCardState extends State<AnimatedOptionCard>
     _controller = AnimationController(
       duration: const Duration(milliseconds: 180),
       vsync: this,
-      lowerBound: 0.0,
-      upperBound: 0.12,
     );
     _scale = Tween<double>(begin: 1.0, end: 1.08).animate(_controller);
     _iconSize = Tween<double>(begin: 56, end: 68).animate(_controller);
@@ -232,102 +290,76 @@ class _AnimatedOptionCardState extends State<AnimatedOptionCard>
     super.dispose();
   }
 
-  void _onTapDown(TapDownDetails details) {
-    _controller.forward();
-  }
-
+  void _onTapDown(TapDownDetails details) => _controller.forward();
   void _onTapUp(TapUpDetails details) {
     _controller.reverse();
     if (widget.onTap != null) widget.onTap!();
   }
 
-  void _onTapCancel() {
-    _controller.reverse();
-  }
-
-  void _onEnter(PointerEnterEvent event) {
-    if (!_hovering) {
-      setState(() => _hovering = true);
-      _controller.forward();
-    }
-  }
-
-  void _onExit(PointerExitEvent event) {
-    if (_hovering) {
-      setState(() => _hovering = false);
-      _controller.reverse();
-    }
-  }
+  void _onTapCancel() => _controller.reverse();
 
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: _onEnter,
-      onExit: _onExit,
-      child: GestureDetector(
-        onTapDown: _onTapDown,
-        onTapUp: _onTapUp,
-        onTapCancel: _onTapCancel,
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, child) {
-            return Transform.scale(
-              scale: _scale.value,
-              child: SizedBox(
-                width: 320 * widget.fontScale,
-                height: 180 * widget.fontScale,
-                child: Card(
-                  elevation: _hovering ? 22 : 12,
-                  color: Colors.teal.shade900.withOpacity(0.85),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(32),
-                    side: BorderSide(
-                      color:
-                          _hovering
-                              ? widget.color.withOpacity(0.7)
-                              : Colors.teal.shade700.withOpacity(0.5),
-                      width: _hovering ? 4 : 2,
-                    ),
+    return GestureDetector(
+      onTapDown: _onTapDown,
+      onTapUp: _onTapUp,
+      onTapCancel: _onTapCancel,
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, child) {
+          return Transform.scale(
+            scale: _scale.value,
+            child: SizedBox(
+              width: 320 * widget.fontScale,
+              height: 180 * widget.fontScale,
+              child: Card(
+                elevation: 12,
+                color: Colors.teal.shade900.withOpacity(0.85),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(32),
+                  side: BorderSide(
+                    color: Colors.teal.shade700.withOpacity(0.5),
+                    width: 2,
                   ),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(32),
-                    onTap: widget.onTap,
-                    child: Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            widget.icon,
-                            size: _iconSize.value * widget.fontScale,
-                            color: widget.color,
+                ),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(32),
+                  onTap: widget.onTap,
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          widget.icon,
+                          size: _iconSize.value * widget.fontScale,
+                          color: widget.color,
+                        ),
+                        SizedBox(height: 12 * widget.fontScale),
+                        Text(
+                          widget.label,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 18 * widget.fontScale,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.tealAccent.shade100,
+                            fontFamily: 'Century_Gothic',
+                            shadows: [
+                              Shadow(
+                                blurRadius: 8,
+                                color: Colors.black.withOpacity(0.7),
+                                offset: const Offset(2, 4),
+                              ),
+                            ],
                           ),
-                          SizedBox(height: 12 * widget.fontScale),
-                          Text(
-                            widget.label,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 18 * widget.fontScale,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.tealAccent.shade100,
-                              fontFamily: 'Century_Gothic',
-                              shadows: [
-                                Shadow(
-                                  blurRadius: 8,
-                                  color: Colors.black.withOpacity(0.7),
-                                  offset: const Offset(2, 4),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ),
-            );
-          },
-        ),
+            ),
+          );
+        },
       ),
     );
   }
