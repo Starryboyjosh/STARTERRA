@@ -16,22 +16,25 @@ void main() async {
     'es_ES',
     null,
   ); // <-- Inicializa el locale español
+  await Hive.initFlutter();
+  Hive.registerAdapter(TaskAdapter());
+  await Hive.openBox<Task>('tasksBox');
+  if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+    await windowManager.ensureInitialized();
+    windowManager.setTitle('STARTERRA');
+  }
+  if (!Platform.isWindows && !Platform.isLinux && !Platform.isMacOS) {
+    await NotificationsService.initialize();
+  }
 
   runApp(
     MaterialApp(
       debugShowCheckedModeBanner: false,
+      theme: ThemeData.light(),
+      darkTheme: ThemeData.dark(),
+      themeMode: ThemeMode.system,
       home: SplashLoadingScreen(
         onInit: () async {
-          if (!Platform.isWindows && !Platform.isLinux && !Platform.isMacOS) {
-            await NotificationsService.initialize();
-          }
-          await Hive.initFlutter();
-          Hive.registerAdapter(TaskAdapter());
-          await Hive.openBox<Task>('tasksBox');
-          if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
-            await windowManager.ensureInitialized();
-            windowManager.setTitle('STARTERRA');
-          }
           // Cuando termine la carga, muestra la app principal
           runApp(ConfigProvider(config: AppConfig(), child: const MyApp()));
         },

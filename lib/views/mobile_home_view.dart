@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'scheduler_view.dart';
 import 'robot_control_view.dart';
 
+EdgeInsets eiAll(double value) => EdgeInsets.all(value);
+EdgeInsets eiSym({double horizontal = 0, double vertical = 0}) =>
+    EdgeInsets.symmetric(horizontal: horizontal, vertical: vertical);
+
 class MobileHomeView extends StatelessWidget {
   const MobileHomeView({super.key});
 
@@ -10,7 +14,7 @@ class MobileHomeView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text("Modo Móvil")),
       body: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: eiAll(16.0),
         child: ListView(
           children: [
             const SizedBox(height: 20),
@@ -125,18 +129,25 @@ class _AnimatedOptionCardState extends State<AnimatedOptionCard>
           return Transform.scale(
             scale: _scale.value,
             child: Card(
-              margin: const EdgeInsets.symmetric(vertical: 10),
+              margin: eiSym(vertical: 10),
               elevation: 4,
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+                padding: eiSym(vertical: 16, horizontal: 12),
                 child: Row(
                   children: [
-                    Icon(widget.icon, size: _iconSize.value, color: Colors.deepPurple),
+                    Icon(
+                      widget.icon,
+                      size: _iconSize.value,
+                      color: Colors.deepPurple,
+                    ),
                     const SizedBox(width: 20),
                     Expanded(
                       child: Text(
                         widget.label,
-                        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
                   ],
@@ -147,5 +158,5 @@ class _AnimatedOptionCardState extends State<AnimatedOptionCard>
         },
       ),
     );
-    }
-    }
+  }
+}

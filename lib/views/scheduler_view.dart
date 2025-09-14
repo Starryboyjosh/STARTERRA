@@ -54,11 +54,10 @@ class _SchedulerViewState extends State<SchedulerView>
         _loading = false;
       });
     });
-  
 
-  taskBox = Hive.box<Task>('tasksBox');
+    taskBox = Hive.box<Task>('tasksBox');
 
-      // Cargar tareas guardadas
+    // Cargar tareas guardadas
     for (var task in taskBox.values) {
       final dayKey = DateTime(task.time.year, task.time.month, task.time.day);
       if (_events[dayKey] == null) _events[dayKey] = [];
@@ -70,7 +69,6 @@ class _SchedulerViewState extends State<SchedulerView>
       });
     }
   }
-
 
   List<Map<String, dynamic>> _getEventsForDay(DateTime day) {
     return _events[DateTime(day.year, day.month, day.day)] ?? [];
@@ -100,11 +98,7 @@ class _SchedulerViewState extends State<SchedulerView>
         time!.hour,
         time.minute,
       );
-taskBox.add(Task(
-  title: event,
-  type: type,
-  time: dateTime,
-));
+      taskBox.add(Task(title: event, type: type, time: dateTime));
     });
 
     _eventController.clear();
@@ -117,15 +111,15 @@ taskBox.add(Task(
     final dayKey = DateTime(day.year, day.month, day.day);
 
     setState(() {
-     final event = _events[dayKey]![index];
+      final event = _events[dayKey]![index];
 
       // Eliminar de Hive
       final taskToDelete = taskBox.values.firstWhere(
         (t) =>
-         t.title == event['event'] &&
-         t.type == event['type'] &&
-         t.time.hour == (event['time'] as TimeOfDay).hour &&
-         t.time.minute == (event['time'] as TimeOfDay).minute,
+            t.title == event['event'] &&
+            t.type == event['type'] &&
+            t.time.hour == (event['time'] as TimeOfDay).hour &&
+            t.time.minute == (event['time'] as TimeOfDay).minute,
       );
       taskToDelete.delete();
 
@@ -236,12 +230,15 @@ taskBox.add(Task(
   @override
   Widget build(BuildContext context) {
     final config = ConfigProvider.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final backgroundImage =
+        isDark ? 'lib/assets/osc.jpeg' : 'lib/assets/fond.jpeg';
 
     return Scaffold(
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset('lib/assets/fond.jpeg', fit: BoxFit.cover),
+          Image.asset(backgroundImage, fit: BoxFit.cover),
           Container(color: Colors.black.withOpacity(0.5)),
           if (_loading)
             Center(

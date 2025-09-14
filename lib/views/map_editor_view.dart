@@ -56,11 +56,17 @@ class _MapEditorViewState extends State<MapEditorView>
     }
 
     final config = ConfigProvider.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final backgroundImage =
+        isDark ? 'lib/assets/osc.jpeg' : 'lib/assets/fond.jpeg';
 
     return Scaffold(
       backgroundColor: Colors.grey[900],
       body: Stack(
         children: [
+          Positioned.fill(
+            child: Image.asset(backgroundImage, fit: BoxFit.cover),
+          ),
           if (_loading)
             Center(
               child: FadeTransition(

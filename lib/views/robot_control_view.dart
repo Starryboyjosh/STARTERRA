@@ -478,7 +478,10 @@ class _ManualControlViewState extends State<ManualControlView>
       style: ElevatedButton.styleFrom(
         backgroundColor: active ? Colors.red.shade700 : Colors.teal.shade700,
         foregroundColor: config.accentColor,
-        minimumSize: Size(180 * config.fontScale, 60 * config.fontScale), // tamaño compacto
+        minimumSize: Size(
+          180 * config.fontScale,
+          60 * config.fontScale,
+        ), // tamaño compacto
         textStyle: TextStyle(
           fontSize: 28 * config.fontScale,
           fontFamily: 'Century_Gothic',
@@ -658,14 +661,16 @@ class _ManualControlViewState extends State<ManualControlView>
                     foregroundColor: config.accentColor,
                     minimumSize: Size(
                       100 * config.fontScale, // más pequeño
-                      40 * config.fontScale,  // más bajo
+                      40 * config.fontScale, // más bajo
                     ),
                     textStyle: TextStyle(
                       fontSize: 18 * config.fontScale, // más pequeño
                       fontFamily: 'Century_Gothic',
                     ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18), // menos redondeado
+                      borderRadius: BorderRadius.circular(
+                        18,
+                      ), // menos redondeado
                     ),
                   ),
                   child: Text(
@@ -749,7 +754,7 @@ class _ManualControlViewState extends State<ManualControlView>
             ),
           ],
         ),
-      )
+      ),
     );
 
     return Scaffold(
@@ -760,11 +765,11 @@ class _ManualControlViewState extends State<ManualControlView>
           Container(color: Colors.black.withOpacity(0.5)),
           _isDesktop
               ? RawKeyboardListener(
-                  focusNode: _focusNode,
-                  autofocus: true,
-                  onKey: _handleKey,
-                  child: content,
-                )
+                focusNode: _focusNode,
+                autofocus: true,
+                onKey: _handleKey,
+                child: content,
+              )
               : content,
         ],
       ),
@@ -772,3 +777,25 @@ class _ManualControlViewState extends State<ManualControlView>
   }
 }
 
+class RobotControlView extends StatefulWidget {
+  const RobotControlView({super.key});
+
+  @override
+  State<RobotControlView> createState() => _RobotControlViewState();
+}
+
+class _RobotControlViewState extends State<RobotControlView> {
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final backgroundImage =
+        isDark ? 'lib/assets/osc.jpeg' : 'lib/assets/fond.jpeg';
+
+    return Scaffold(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [Image.asset(backgroundImage, fit: BoxFit.cover)],
+      ),
+    );
+  }
+}

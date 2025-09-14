@@ -31,6 +31,7 @@ class _SplashLoadingScreenState extends State<SplashLoadingScreen>
       setState(() => _progress = i / 100);
     }
     await widget.onInit();
+    // Elimina la navegación pushReplacement
   }
 
   @override
@@ -41,50 +42,61 @@ class _SplashLoadingScreenState extends State<SplashLoadingScreen>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final backgroundImage =
+        isDark ? 'lib/assets/osc.jpeg' : 'lib/assets/fond.jpeg';
     return Scaffold(
-      backgroundColor: Colors.teal.shade900,
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // Árbol animado con hojas cayendo
-            SizedBox(
-              width: 340,
-              height: 420,
-              child: AnimatedBuilder(
-                animation: _controller,
-                builder: (context, child) {
-                  return CustomPaint(
-                    painter: TreeWithFallingLeavesPainter(_controller.value),
-                  );
-                },
-              ),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(backgroundImage, fit: BoxFit.cover),
+          Container(color: Colors.teal.shade900.withOpacity(0.7)),
+          Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // Árbol animado con hojas cayendo
+                SizedBox(
+                  width: 340,
+                  height: 420,
+                  child: AnimatedBuilder(
+                    animation: _controller,
+                    builder: (context, child) {
+                      return CustomPaint(
+                        painter: TreeWithFallingLeavesPainter(
+                          _controller.value,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: 40),
+                // Barra de carga
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 40),
+                  child: LinearProgressIndicator(
+                    value: _progress,
+                    backgroundColor: Colors.teal.shade800,
+                    color: Colors.greenAccent,
+                    minHeight: 12,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Text(
+                  'Cargando...',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 22,
+                    fontFamily: 'Century_Gothic',
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 40),
-            // Barra de carga
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 40),
-              child: LinearProgressIndicator(
-                value: _progress,
-                backgroundColor: Colors.teal.shade800,
-                color: Colors.greenAccent,
-                minHeight: 12,
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              'Cargando...',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 22,
-                fontFamily: 'Century_Gothic',
-                fontWeight: FontWeight.bold,
-                letterSpacing: 1.2,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
