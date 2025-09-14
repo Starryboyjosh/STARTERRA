@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import '../models/task.dart';
 import '../config/config_provider.dart';
 import 'settings_view.dart';
 
@@ -33,6 +35,8 @@ class _SchedulerViewState extends State<SchedulerView>
   late AnimationController _fadeController;
   late Animation<double> _fadeAnimation;
 
+  late final Box<Task> taskBox;
+
   @override
   void initState() {
     super.initState();
@@ -50,7 +54,23 @@ class _SchedulerViewState extends State<SchedulerView>
         _loading = false;
       });
     });
+  
+
+  taskBox = Hive.box<Task>('tasksBox');
+
+      // Cargar tareas guardadas
+    for (var task in taskBox.values) {
+      final dayKey = DateTime(task.time.year, task.time.month, task.time.day);
+      if (_events[dayKey] == null) _events[dayKey] = [];
+      _events[dayKey]!.add({
+        'event': task.title,
+        'time': TimeOfDay(hour: task.time.hour, minute: task.time.minute),
+        'type': task.type,
+        'owner': task.isRobotTask ? 'Robot' : 'Usuario',
+      });
+    }
   }
+
 
   List<Map<String, dynamic>> _getEventsForDay(DateTime day) {
     return _events[DateTime(day.year, day.month, day.day)] ?? [];
@@ -72,7 +92,21 @@ class _SchedulerViewState extends State<SchedulerView>
         'type': type,
         'owner': owner,
       });
+
+      final dateTime = DateTime(
+        _selectedDay!.year,
+        _selectedDay!.month,
+        _selectedDay!.day,
+        time!.hour,
+        time.minute,
+      );
+taskBox.add(Task(
+  title: event,
+  type: type,
+  time: dateTime,
+));
     });
+
     _eventController.clear();
     _selectedTime = null;
     _selectedType = _types[0];
@@ -81,7 +115,20 @@ class _SchedulerViewState extends State<SchedulerView>
 
   void _removeEvent(DateTime day, int index) {
     final dayKey = DateTime(day.year, day.month, day.day);
+
     setState(() {
+     final event = _events[dayKey]![index];
+
+      // Eliminar de Hive
+      final taskToDelete = taskBox.values.firstWhere(
+        (t) =>
+         t.title == event['event'] &&
+         t.type == event['type'] &&
+         t.time.hour == (event['time'] as TimeOfDay).hour &&
+         t.time.minute == (event['time'] as TimeOfDay).minute,
+      );
+      taskToDelete.delete();
+
       _events[dayKey]?.removeAt(index);
       if (_events[dayKey]?.isEmpty ?? false) {
         _events.remove(dayKey);
@@ -601,27 +648,6 @@ class _SchedulerViewState extends State<SchedulerView>
                               ],
                             ],
                           ),
-                        ),
-                      ),
-                      const SizedBox(height: 32),
-                      ElevatedButton.icon(
-                        onPressed: () {
-                          // Acción para guardar o programar ciclo
-                        },
-                        icon: const Icon(Icons.save),
-                        label: const Text('Guardar Ciclo'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.teal.shade700,
-                          foregroundColor: Colors.tealAccent.shade100,
-                          minimumSize: const Size(220, 60),
-                          textStyle: const TextStyle(
-                            fontSize: 20,
-                            fontFamily: 'Century_Gothic',
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          elevation: 8,
                         ),
                       ),
                     ],
