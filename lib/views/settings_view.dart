@@ -9,6 +9,11 @@ class SettingsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final config = ConfigProvider.of(context);
+    final screenWidth = MediaQuery.of(context).size.width;
+    final fontScale = (screenWidth / 1200).clamp(
+      AppConfig.minFontScale,
+      AppConfig.maxFontScale,
+    );
 
     void pickColor(Color currentColor, Function(Color) onColorChanged) {
       showDialog(
@@ -45,27 +50,43 @@ class SettingsView extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Configuración'),
+        title: Text(
+          'Configuración',
+          style: TextStyle(fontSize: 22 * fontScale, color: config.textColor),
+        ),
         backgroundColor: config.accentColor,
         foregroundColor: config.textColor,
+        toolbarHeight: 56 * fontScale,
       ),
       body: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(24 * fontScale),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ListTile(
-              title: const Text('Color de la interfaz'),
+              title: Text(
+                'Color de la interfaz',
+                style: TextStyle(
+                  fontSize: 18 * fontScale,
+                  color: config.textColor,
+                ),
+              ),
               trailing: CircleAvatar(backgroundColor: config.accentColor),
               onTap: () => pickColor(config.accentColor, config.setAccentColor),
             ),
             ListTile(
-              title: const Text('Color de las letras'),
+              title: Text(
+                'Color de las letras',
+                style: TextStyle(color: config.textColor),
+              ),
               trailing: CircleAvatar(backgroundColor: config.textColor),
               onTap: () => pickColor(config.textColor, config.setTextColor),
             ),
             ListTile(
-              title: const Text('Modo oscuro'),
+              title: Text(
+                'Modo oscuro',
+                style: TextStyle(color: config.textColor),
+              ),
               trailing: Switch(
                 value: config.darkMode,
                 onChanged: (_) => config.toggleDarkMode(),
@@ -73,7 +94,10 @@ class SettingsView extends StatelessWidget {
               ),
             ),
             ListTile(
-              title: const Text('Tamaño de fuente'),
+              title: Text(
+                'Tamaño de fuente',
+                style: TextStyle(color: config.textColor),
+              ),
               subtitle: Slider(
                 value: config.fontScale,
                 min: AppConfig.minFontScale,

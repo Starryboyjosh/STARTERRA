@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import '../config/app_config.dart';
 import '../config/config_provider.dart';
 import 'scheduler_view.dart' hide EdgeInsets;
 import 'robot_control_view.dart';
@@ -63,8 +64,10 @@ class _DesktopHomeViewState extends State<DesktopHomeView>
   Widget build(BuildContext context) {
     final config = ConfigProvider.of(context);
     final screenSize = MediaQuery.of(context).size;
-    final fontScale = screenSize.width / 1600;
+    final fontScale = config.fontScale;
+    config.setFontScale(fontScale);
     final accentColor = config?.accentColor ?? Colors.tealAccent;
+    final textColor = config?.textColor ?? Colors.white;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final backgroundImage =
         isDark ? 'lib/assets/osc.jpeg' : 'lib/assets/fond.jpeg';
@@ -185,7 +188,7 @@ class _DesktopHomeViewState extends State<DesktopHomeView>
                         ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(
                             backgroundColor: accentColor,
-                            foregroundColor: Colors.black,
+                            foregroundColor: textColor,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(24),
                             ),
@@ -223,7 +226,7 @@ class _DesktopHomeViewState extends State<DesktopHomeView>
                         ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.blueGrey,
-                            foregroundColor: Colors.white,
+                            foregroundColor: textColor,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(24),
                             ),

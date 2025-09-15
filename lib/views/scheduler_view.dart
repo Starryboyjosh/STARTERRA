@@ -3,6 +3,7 @@ import 'package:table_calendar/table_calendar.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../models/task.dart';
 import '../config/config_provider.dart';
+import '../config/app_config.dart';
 import 'settings_view.dart';
 
 class SchedulerView extends StatefulWidget {
@@ -21,6 +22,8 @@ class _SchedulerViewState extends State<SchedulerView>
   TimeOfDay? _selectedTime;
   String _selectedType = 'Siembra';
   String _selectedOwner = 'Robot';
+  String _calendarShape = 'Rectangular'; // Solo rectangular y cuadrado
+  final List<String> _calendarShapes = ['Rectangular', 'Cuadrado'];
 
   final List<String> _types = [
     'Siembra',
@@ -227,18 +230,58 @@ class _SchedulerViewState extends State<SchedulerView>
     super.dispose();
   }
 
+  // Helper para obtener los días del mes
+  List<DateTime> _daysInMonth(DateTime month) {
+    final firstDay = DateTime(month.year, month.month, 1);
+    final lastDay = DateTime(month.year, month.month + 1, 0);
+    return List.generate(
+      lastDay.day,
+      (i) => DateTime(month.year, month.month, i + 1),
+    );
+  }
+
+  // Helper para obtener el nombre del mes
+  String _monthName(int month) {
+    const names = [
+      'Enero',
+      'Febrero',
+      'Marzo',
+      'Abril',
+      'Mayo',
+      'Junio',
+      'Julio',
+      'Agosto',
+      'Septiembre',
+      'Octubre',
+      'Noviembre',
+      'Diciembre',
+    ];
+    return names[month - 1];
+  }
+
   @override
   Widget build(BuildContext context) {
     final config = ConfigProvider.of(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final backgroundImage =
-        isDark ? 'lib/assets/osc.jpeg' : 'lib/assets/fond.jpeg';
+    final fontScale = config.fontScale;
+
+    // Elimina calendarSize
+    double calendarWidth = 175 * fontScale; // la mitad de 350
+    double calendarHeight = 160 * fontScale; // la mitad de 320
+    BorderRadiusGeometry? calendarBorderRadius = BorderRadius.circular(24);
+
+    final days = _daysInMonth(_focusedDay);
+    final firstWeekday = days.first.weekday % 7; // 0=Domingo, 6=Sábado
 
     return Scaffold(
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(backgroundImage, fit: BoxFit.cover),
+          Image.asset(
+            Theme.of(context).brightness == Brightness.dark
+                ? 'lib/assets/osc.jpeg'
+                : 'lib/assets/fond.jpeg',
+            fit: BoxFit.cover,
+          ),
           Container(color: Colors.black.withOpacity(0.5)),
           if (_loading)
             Center(
@@ -305,7 +348,7 @@ class _SchedulerViewState extends State<SchedulerView>
           if (!_loading)
             Center(
               child: Padding(
-                padding: const EdgeInsets.all(32),
+                padding: EdgeInsets.all(32 * fontScale),
                 child: SingleChildScrollView(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -313,8 +356,7 @@ class _SchedulerViewState extends State<SchedulerView>
                       Text(
                         'PROGRAMAR CICLOS',
                         style: TextStyle(
-                          fontFamily: 'Century_Gothic',
-                          fontSize: 48,
+                          fontSize: 48 * fontScale,
                           fontWeight: FontWeight.bold,
                           color: Colors.tealAccent.shade100,
                           shadows: [
@@ -326,154 +368,255 @@ class _SchedulerViewState extends State<SchedulerView>
                           ],
                         ),
                       ),
-                      const SizedBox(height: 32),
+                      SizedBox(height: 8 * fontScale),
+                      // Botón de configuración arriba del calendario
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: config.accentColor,
+                            foregroundColor: Colors.black,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(24),
+                            ),
+                            elevation: 8,
+                            minimumSize: Size(56 * fontScale, 56 * fontScale),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 20 * fontScale,
+                              vertical: 12 * fontScale,
+                            ),
+                          ),
+                          icon: Icon(Icons.settings, size: 28 * fontScale),
+                          label: Text(
+                            'Configuración',
+                            style: TextStyle(
+                              fontSize: 18 * fontScale,
+                              fontWeight: FontWeight.bold,
+                              fontFamily: 'Century_Gothic',
+                            ),
+                          ),
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const SettingsView(),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      SizedBox(height: 8 * fontScale),
                       Card(
                         color: Colors.black.withOpacity(0.7),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(24),
+                          borderRadius:
+                              calendarBorderRadius ?? BorderRadius.circular(24),
                         ),
                         elevation: 8,
                         child: Padding(
-                          padding: const EdgeInsets.all(16),
+                          padding: EdgeInsets.symmetric(
+                            vertical: 8 * fontScale,
+                            horizontal: 16 * fontScale,
+                          ),
                           child: Column(
                             children: [
-                              SizedBox(
-                                width: 600,
-                                height: 480,
-                                child: TableCalendar(
-                                  locale: 'es_ES',
-                                  firstDay: DateTime.utc(2020, 1, 1),
-                                  lastDay: DateTime.utc(2030, 12, 31),
-                                  focusedDay: _focusedDay,
-                                  selectedDayPredicate:
-                                      (day) =>
-                                          _selectedDay != null &&
-                                          day.year == _selectedDay!.year &&
-                                          day.month == _selectedDay!.month &&
-                                          day.day == _selectedDay!.day,
-                                  onDaySelected: (selectedDay, focusedDay) {
-                                    setState(() {
-                                      _selectedDay = selectedDay;
-                                      _focusedDay = focusedDay;
-                                    });
-                                  },
-                                  calendarStyle: CalendarStyle(
-                                    todayDecoration: BoxDecoration(
-                                      color: Colors.tealAccent.shade100
-                                          .withOpacity(0.7),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    selectedDecoration: BoxDecoration(
-                                      color: Colors.teal.shade700,
-                                      shape: BoxShape.circle,
-                                    ),
-                                    weekendTextStyle: const TextStyle(
-                                      color: Colors.tealAccent,
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                    defaultTextStyle: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                    outsideTextStyle: const TextStyle(
-                                      color: Colors.white54,
-                                      fontSize: 16,
-                                    ),
+                              AspectRatio(
+                                aspectRatio: 7 / 2.5, // más compacto
+                                child: Container(
+                                  width: calendarWidth,
+                                  height: calendarHeight,
+                                  decoration: BoxDecoration(
+                                    borderRadius: calendarBorderRadius,
+                                    color: Colors.transparent,
                                   ),
-                                  headerStyle: HeaderStyle(
-                                    formatButtonVisible: false,
-                                    titleCentered: true,
-                                    titleTextStyle: TextStyle(
-                                      fontFamily: 'Century_Gothic',
-                                      fontSize: 24,
-                                      color: Colors.tealAccent.shade100,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                    leftChevronIcon: Icon(
-                                      Icons.chevron_left,
-                                      color: Colors.tealAccent.shade100,
-                                      size: 24,
-                                    ),
-                                    rightChevronIcon: Icon(
-                                      Icons.chevron_right,
-                                      color: Colors.tealAccent.shade100,
-                                      size: 24,
-                                    ),
-                                  ),
-                                  daysOfWeekStyle: DaysOfWeekStyle(
-                                    weekdayStyle: TextStyle(
-                                      color: Colors.tealAccent.shade100,
-                                      fontSize: 20,
-                                      fontFamily: 'Century_Gothic',
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                    weekendStyle: TextStyle(
-                                      color: Colors.orangeAccent.shade100,
-                                      fontSize: 20,
-                                      fontFamily: 'Century_Gothic',
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  calendarBuilders: CalendarBuilders(
-                                    markerBuilder: (context, date, events) {
-                                      if (_getEventsForDay(date).isNotEmpty) {
-                                        return Positioned(
-                                          bottom: 1,
-                                          child: Container(
-                                            width: 8,
-                                            height: 8,
-                                            decoration: BoxDecoration(
-                                              color: Colors.tealAccent.shade100,
-                                              shape: BoxShape.circle,
+                                  child: Column(
+                                    children: [
+                                      // Mes y navegación
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          IconButton(
+                                            icon: Icon(
+                                              Icons.chevron_left,
+                                              color: config.accentColor,
+                                            ),
+                                            onPressed: () {
+                                              setState(() {
+                                                _focusedDay = DateTime(
+                                                  _focusedDay.year,
+                                                  _focusedDay.month - 1,
+                                                  1,
+                                                );
+                                              });
+                                            },
+                                          ),
+                                          Text(
+                                            '${_monthName(_focusedDay.month)} ${_focusedDay.year}',
+                                            style: TextStyle(
+                                              fontSize: 22 * fontScale,
+                                              color: config.accentColor,
+                                              fontWeight: FontWeight.bold,
+                                              fontFamily: 'Century_Gothic',
                                             ),
                                           ),
-                                        );
-                                      }
-                                      return null;
-                                    },
+                                          IconButton(
+                                            icon: Icon(
+                                              Icons.chevron_right,
+                                              color: config.accentColor,
+                                            ),
+                                            onPressed: () {
+                                              setState(() {
+                                                _focusedDay = DateTime(
+                                                  _focusedDay.year,
+                                                  _focusedDay.month + 1,
+                                                  1,
+                                                );
+                                              });
+                                            },
+                                          ),
+                                        ],
+                                      ),
+                                      SizedBox(height: 8 * fontScale),
+                                      // Días de la semana
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          for (final d in [
+                                            'Dom',
+                                            'Lun',
+                                            'Mar',
+                                            'Mié',
+                                            'Jue',
+                                            'Vie',
+                                            'Sáb',
+                                          ])
+                                            Expanded(
+                                              child: Container(
+                                                margin:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 2,
+                                                    ),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      vertical: 6,
+                                                    ),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.black
+                                                      .withOpacity(0.5),
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
+                                                ),
+                                                child: Center(
+                                                  child: Text(
+                                                    d,
+                                                    style: TextStyle(
+                                                      color:
+                                                          d == 'Dom'
+                                                              ? Colors
+                                                                  .orangeAccent
+                                                                  .shade100
+                                                              : Colors
+                                                                  .tealAccent
+                                                                  .shade100,
+                                                      fontSize: 18 * fontScale,
+                                                      fontFamily:
+                                                          'Century_Gothic',
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                      SizedBox(height: 8 * fontScale),
+                                      // Días del mes
+                                      Expanded(
+                                        child: GridView.builder(
+                                          physics:
+                                              const NeverScrollableScrollPhysics(),
+                                          gridDelegate:
+                                              SliverGridDelegateWithFixedCrossAxisCount(
+                                                crossAxisCount: 7,
+                                                childAspectRatio:
+                                                    4.0, // cuadros mucho más pequeños
+                                                mainAxisSpacing: 2,
+                                                crossAxisSpacing: 2,
+                                              ),
+                                          itemCount: days.length + firstWeekday,
+                                          itemBuilder: (context, idx) {
+                                            if (idx < firstWeekday) {
+                                              return const SizedBox.shrink();
+                                            }
+                                            final day =
+                                                days[idx - firstWeekday];
+                                            final isSelected =
+                                                _selectedDay != null &&
+                                                day.year ==
+                                                    _selectedDay!.year &&
+                                                day.month ==
+                                                    _selectedDay!.month &&
+                                                day.day == _selectedDay!.day;
+                                            final hasEvent =
+                                                _getEventsForDay(
+                                                  day,
+                                                ).isNotEmpty;
+                                            return GestureDetector(
+                                              onTap: () {
+                                                setState(() {
+                                                  _selectedDay = day;
+                                                });
+                                              },
+                                              child: Container(
+                                                decoration: BoxDecoration(
+                                                  color:
+                                                      isSelected
+                                                          ? config.accentColor
+                                                          : hasEvent
+                                                          ? Colors
+                                                              .tealAccent
+                                                              .shade100
+                                                              .withOpacity(0.7)
+                                                          : Colors.black
+                                                              .withOpacity(0.3),
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
+                                                  border:
+                                                      isSelected
+                                                          ? Border.all(
+                                                            color:
+                                                                Colors
+                                                                    .tealAccent
+                                                                    .shade100,
+                                                            width: 2,
+                                                          )
+                                                          : null,
+                                                ),
+                                                child: Center(
+                                                  child: Text(
+                                                    '${day.day}',
+                                                    style: TextStyle(
+                                                      color:
+                                                          isSelected
+                                                              ? Colors.black
+                                                              : Colors.white,
+                                                      fontSize: 18 * fontScale,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                              ),
-                              const SizedBox(height: 16),
-                              ElevatedButton.icon(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: config.accentColor,
-                                  foregroundColor: Colors.black,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(24),
-                                  ),
-                                  elevation: 8,
-                                  minimumSize: Size(
-                                    56 * config.fontScale,
-                                    56 * config.fontScale,
-                                  ),
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 20 * config.fontScale,
-                                    vertical: 12 * config.fontScale,
-                                  ),
-                                ),
-                                icon: Icon(
-                                  Icons.settings,
-                                  size: 28 * config.fontScale,
-                                ),
-                                label: Text(
-                                  'Configuración',
-                                  style: TextStyle(
-                                    fontSize: 18 * config.fontScale,
-                                    fontWeight: FontWeight.bold,
-                                    fontFamily: 'Century_Gothic',
-                                  ),
-                                ),
-                                onPressed: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => const SettingsView(),
-                                    ),
-                                  );
-                                },
                               ),
                               if (_selectedDay != null) ...[
                                 Text(

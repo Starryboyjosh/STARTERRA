@@ -33,12 +33,13 @@ Future<void> showAddTaskDialog({
                   children: [
                     DropdownButtonFormField<String>(
                       value: tipo,
-                      items: tiposDisponibles
-                          .map(
-                            (e) =>
-                                DropdownMenuItem(value: e, child: Text(e)),
-                          )
-                          .toList(),
+                      items:
+                          tiposDisponibles
+                              .map(
+                                (e) =>
+                                    DropdownMenuItem(value: e, child: Text(e)),
+                              )
+                              .toList(),
                       onChanged: (v) {
                         if (v == null) return;
                         setState(() {

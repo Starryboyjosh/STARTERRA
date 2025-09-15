@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import '../config/app_config.dart';
 import 'scheduler_view.dart';
 import 'robot_control_view.dart';
+import '../config/config_provider.dart';
 
 EdgeInsets eiAll(double value) => EdgeInsets.all(value);
 EdgeInsets eiSym({double horizontal = 0, double vertical = 0}) =>
@@ -11,24 +13,30 @@ class MobileHomeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final config = ConfigProvider.of(context);
+    final fontScale = config.fontScale;
+
     return Scaffold(
-      appBar: AppBar(title: const Text("Modo Móvil")),
+      appBar: AppBar(
+        title: const Text("Modo Móvil"),
+        toolbarHeight: 56 * fontScale,
+      ),
       body: Padding(
-        padding: eiAll(16.0),
+        padding: eiAll(16.0 * fontScale),
         child: ListView(
           children: [
             const SizedBox(height: 20),
-            const Center(
+            Center(
               child: Text(
                 'STARTERRA',
                 style: TextStyle(
-                  fontSize: 32,
+                  fontSize: 32 * fontScale,
                   fontFamily: 'Stardew Valley',
                   color: Colors.purple,
                 ),
               ),
             ),
-            const SizedBox(height: 30),
+            SizedBox(height: 30 * fontScale),
 
             // Acceso al Control Manual
             AnimatedOptionCard(

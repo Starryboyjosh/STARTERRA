@@ -324,6 +324,29 @@ class _ManualControlViewState extends State<ManualControlView>
     _setMovimiento('Quieto');
   }
 
+  Widget _controlButton(IconData icon, String label, AppConfig config) {
+    return ElevatedButton(
+      onPressed: () => _setMovimiento(label),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: Colors.black.withOpacity(0.7),
+        foregroundColor: config.textColor, // <-- Cambiado a textColor
+        minimumSize: Size(120 * config.fontScale, 120 * config.fontScale),
+        textStyle: TextStyle(
+          fontSize: 28 * config.fontScale,
+          fontFamily: 'Century_Gothic',
+          color: config.textColor, // <-- Cambiado a textColor
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        elevation: 10,
+      ),
+      child: Icon(
+        icon,
+        size: 54 * config.fontScale,
+        color: config.textColor,
+      ), // <-- Cambiado a textColor
+    );
+  }
+
   Widget _buildJoystick(AppConfig config) {
     return GestureDetector(
       onPanUpdate: (details) {
@@ -373,7 +396,7 @@ class _ManualControlViewState extends State<ManualControlView>
                     alignment: Alignment.topCenter,
                     child: Icon(
                       Icons.arrow_upward,
-                      color: Colors.white70,
+                      color: config.textColor, // <-- Cambiado a textColor
                       size: 60 * config.fontScale,
                     ),
                   ),
@@ -381,7 +404,7 @@ class _ManualControlViewState extends State<ManualControlView>
                     alignment: Alignment.bottomCenter,
                     child: Icon(
                       Icons.arrow_downward,
-                      color: Colors.white70,
+                      color: config.textColor, // <-- Cambiado a textColor
                       size: 60 * config.fontScale,
                     ),
                   ),
@@ -389,7 +412,7 @@ class _ManualControlViewState extends State<ManualControlView>
                     alignment: Alignment.centerLeft,
                     child: Icon(
                       Icons.arrow_back,
-                      color: Colors.white70,
+                      color: config.textColor, // <-- Cambiado a textColor
                       size: 60 * config.fontScale,
                     ),
                   ),
@@ -397,7 +420,7 @@ class _ManualControlViewState extends State<ManualControlView>
                     alignment: Alignment.centerRight,
                     child: Icon(
                       Icons.arrow_forward,
-                      color: Colors.white70,
+                      color: config.textColor, // <-- Cambiado a textColor
                       size: 60 * config.fontScale,
                     ),
                   ),
@@ -438,24 +461,6 @@ class _ManualControlViewState extends State<ManualControlView>
           ],
         ),
       ),
-    );
-  }
-
-  Widget _controlButton(IconData icon, String label, AppConfig config) {
-    return ElevatedButton(
-      onPressed: () => _setMovimiento(label),
-      style: ElevatedButton.styleFrom(
-        backgroundColor: Colors.black.withOpacity(0.7),
-        foregroundColor: config.accentColor,
-        minimumSize: Size(120 * config.fontScale, 120 * config.fontScale),
-        textStyle: TextStyle(
-          fontSize: 28 * config.fontScale,
-          fontFamily: 'Century_Gothic',
-        ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-        elevation: 10,
-      ),
-      child: Icon(icon, size: 54 * config.fontScale),
     );
   }
 
@@ -500,16 +505,19 @@ class _ManualControlViewState extends State<ManualControlView>
       return ControlLoadingScreen(onFinish: _onLoadingFinish);
     }
 
+    final accent = config.accentColor;
+    final fontScale = config.fontScale;
+    final textColor = config.textColor;
+
     final content = FadeTransition(
       opacity: _fadeAnimation,
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(18 * fontScale),
         child: ListView(
           shrinkWrap: true,
-          padding: EdgeInsets.zero,
           children: [
             Align(
-              alignment: Alignment.centerLeft,
+              alignment: Alignment.topLeft,
               child: ElevatedButton.icon(
                 onPressed: () {
                   Navigator.pop(context);
@@ -517,43 +525,41 @@ class _ManualControlViewState extends State<ManualControlView>
                 icon: const Icon(Icons.arrow_back),
                 label: Text(
                   'Menú Principal',
-                  style: TextStyle(fontSize: 22 * config.fontScale),
+                  style: TextStyle(fontSize: 18 * fontScale),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.teal.shade700,
-                  foregroundColor: config.accentColor,
+                  backgroundColor: accent,
+                  foregroundColor: textColor,
                   textStyle: TextStyle(
-                    fontSize: 22 * config.fontScale,
+                    fontSize: 18 * fontScale,
                     fontFamily: 'Century_Gothic',
                   ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
                   elevation: 8,
-                  minimumSize: Size(
-                    200 * config.fontScale,
-                    60 * config.fontScale,
-                  ),
+                  minimumSize: Size(140 * fontScale, 44 * fontScale),
                 ),
               ),
             ),
+            SizedBox(height: 12 * fontScale),
             Text(
               'CONTROL MANUAL',
               style: TextStyle(
                 fontFamily: 'Century_Gothic',
-                fontSize: 64 * config.fontScale,
+                fontSize: 44 * fontScale,
                 fontWeight: FontWeight.bold,
-                color: config.accentColor,
+                color: accent,
                 shadows: [
                   Shadow(
-                    blurRadius: 10,
-                    color: Colors.black.withOpacity(0.6),
+                    blurRadius: 12,
+                    color: Colors.black.withOpacity(0.7),
                     offset: const Offset(2, 4),
                   ),
                 ],
               ),
             ),
-            SizedBox(height: 32 * config.fontScale),
+            SizedBox(height: 18 * fontScale),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -562,54 +568,91 @@ class _ManualControlViewState extends State<ManualControlView>
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Column(
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              _controlButton(
-                                Icons.arrow_upward,
-                                'Avanzando',
-                                config,
+                      // Frase informativa sobre la acción del robot
+                      Padding(
+                        padding: EdgeInsets.only(bottom: 10 * fontScale),
+                        child: Text(
+                          _movimiento == 'Quieto'
+                              ? 'El robot está detenido.'
+                              : 'El robot está realizando: $_movimiento',
+                          style: TextStyle(
+                            fontSize: 20 * fontScale,
+                            color: textColor,
+                            fontWeight: FontWeight.w600,
+                            fontFamily: 'Century_Gothic',
+                            shadows: [
+                              Shadow(
+                                blurRadius: 6,
+                                color: Colors.black.withOpacity(0.4),
+                                offset: const Offset(2, 2),
                               ),
                             ],
                           ),
-                          SizedBox(height: 18 * config.fontScale),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              _controlButton(
-                                Icons.arrow_back,
-                                'Izquierda',
-                                config,
-                              ),
-                              SizedBox(width: 24 * config.fontScale),
-                              _controlButton(Icons.stop, 'Quieto', config),
-                              SizedBox(width: 24 * config.fontScale),
-                              _controlButton(
-                                Icons.arrow_forward,
-                                'Derecha',
-                                config,
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 18 * config.fontScale),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              _controlButton(
-                                Icons.arrow_downward,
-                                'Retrocediendo',
-                                config,
-                              ),
-                            ],
-                          ),
-                        ],
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.black.withOpacity(0.4),
+                          borderRadius: BorderRadius.circular(24),
+                          boxShadow: [
+                            BoxShadow(
+                              color: accent.withOpacity(0.2),
+                              blurRadius: 12,
+                              spreadRadius: 2,
+                            ),
+                          ],
+                        ),
+                        padding: EdgeInsets.all(12 * fontScale),
+                        child: Column(
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                _controlButton(
+                                  Icons.arrow_upward,
+                                  'Avanzando',
+                                  config,
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 8 * fontScale),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                _controlButton(
+                                  Icons.arrow_back,
+                                  'Izquierda',
+                                  config,
+                                ),
+                                SizedBox(width: 8 * fontScale),
+                                _controlButton(Icons.stop, 'Quieto', config),
+                                SizedBox(width: 8 * fontScale),
+                                _controlButton(
+                                  Icons.arrow_forward,
+                                  'Derecha',
+                                  config,
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 8 * fontScale),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                _controlButton(
+                                  Icons.arrow_downward,
+                                  'Retrocediendo',
+                                  config,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
                 ),
-                SizedBox(width: 48 * config.fontScale),
+                SizedBox(width: 24 * fontScale),
                 Expanded(
                   flex: 1,
                   child: Column(
@@ -618,140 +661,162 @@ class _ManualControlViewState extends State<ManualControlView>
                       Text(
                         'Joystick',
                         style: TextStyle(
-                          fontSize: 32 * config.fontScale,
+                          fontSize: 22 * fontScale,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                          color: textColor,
+                          shadows: [
+                            Shadow(
+                              blurRadius: 8,
+                              color: Colors.black.withOpacity(0.5),
+                              offset: const Offset(2, 2),
+                            ),
+                          ],
                         ),
                       ),
-                      SizedBox(height: 28 * config.fontScale),
-                      _buildJoystick(config),
+                      SizedBox(height: 12 * fontScale),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.black.withOpacity(0.3),
+                          borderRadius: BorderRadius.circular(24),
+                          boxShadow: [
+                            BoxShadow(
+                              color: accent.withOpacity(0.15),
+                              blurRadius: 8,
+                              spreadRadius: 1,
+                            ),
+                          ],
+                        ),
+                        padding: EdgeInsets.all(8 * fontScale),
+                        child: _buildJoystick(config),
+                      ),
                     ],
                   ),
                 ),
               ],
             ),
-            SizedBox(height: 24 * config.fontScale),
-            _toggleButton(
-              iconOn: Icons.build,
-              iconOff: Icons.build_circle,
-              active: _taladroActivo,
-              labelOn: 'Apagar Taladro',
-              labelOff: 'Encender Taladro',
-              onTap: _toggleTaladro,
-              config: config,
-            ),
-            SizedBox(height: 32 * config.fontScale),
-            Text(
-              'Compartimento semilla: ${_compartimentoAbierto ? 'ABIERTO' : 'CERRADO'}',
-              style: TextStyle(
-                fontSize: 32 * config.fontScale,
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            SizedBox(height: 16 * config.fontScale),
-            // Nuevo bloque de botones más pequeños y menos redondeados
+            SizedBox(height: 18 * fontScale),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                ElevatedButton(
-                  onPressed: _abrirCompartimento,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.teal.shade700,
-                    foregroundColor: config.accentColor,
-                    minimumSize: Size(
-                      100 * config.fontScale, // más pequeño
-                      40 * config.fontScale, // más bajo
-                    ),
-                    textStyle: TextStyle(
-                      fontSize: 18 * config.fontScale, // más pequeño
-                      fontFamily: 'Century_Gothic',
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(
-                        18,
-                      ), // menos redondeado
-                    ),
+                ElevatedButton.icon(
+                  onPressed: _toggleTaladro,
+                  icon: Icon(
+                    _taladroActivo ? Icons.build : Icons.build_circle,
+                    size: 28 * fontScale,
                   ),
-                  child: Text(
-                    'Abrir',
-                    style: TextStyle(fontSize: 18 * config.fontScale),
+                  label: Text(
+                    _taladroActivo ? 'Apagar Taladro' : 'Encender Taladro',
+                    style: TextStyle(fontSize: 18 * fontScale),
                   ),
-                ),
-                SizedBox(width: 18 * config.fontScale), // menos separación
-                ElevatedButton(
-                  onPressed: _cerrarCompartimento,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.teal.shade700,
-                    foregroundColor: config.accentColor,
-                    minimumSize: Size(
-                      100 * config.fontScale,
-                      40 * config.fontScale,
-                    ),
-                    textStyle: TextStyle(
-                      fontSize: 18 * config.fontScale,
-                      fontFamily: 'Century_Gothic',
-                    ),
+                    backgroundColor:
+                        _taladroActivo ? Colors.red.shade700 : accent,
+                    foregroundColor: textColor,
+                    minimumSize: Size(140 * fontScale, 44 * fontScale),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(18),
                     ),
+                    elevation: 8,
                   ),
-                  child: Text(
-                    'Cerrar',
-                    style: TextStyle(fontSize: 18 * config.fontScale),
+                ),
+                SizedBox(width: 18 * fontScale),
+                ElevatedButton.icon(
+                  onPressed: () {
+                    if (_compartimentoAbierto) {
+                      _cerrarCompartimento();
+                    } else {
+                      _abrirCompartimento();
+                    }
+                  },
+                  icon: Icon(
+                    _compartimentoAbierto ? Icons.lock_open : Icons.lock,
+                    size: 28 * fontScale,
+                  ),
+                  label: Text(
+                    _compartimentoAbierto
+                        ? 'Cerrar Compartimento'
+                        : 'Abrir Compartimento',
+                    style: TextStyle(fontSize: 18 * fontScale),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: accent,
+                    foregroundColor: textColor,
+                    minimumSize: Size(140 * fontScale, 44 * fontScale),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    elevation: 8,
+                  ),
+                ),
+                SizedBox(width: 18 * fontScale),
+                ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const SettingsView()),
+                    );
+                  },
+                  icon: Icon(Icons.settings, size: 28 * fontScale),
+                  label: Text(
+                    'Configuración',
+                    style: TextStyle(fontSize: 18 * fontScale),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: accent,
+                    foregroundColor: textColor,
+                    minimumSize: Size(140 * fontScale, 44 * fontScale),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    elevation: 8,
                   ),
                 ),
               ],
             ),
-            SizedBox(height: 24 * config.fontScale),
-            Text(
-              'MOVIMIENTO WASD SOLAMENTE PARA DESKTOP',
-              style: TextStyle(
-                fontStyle: FontStyle.italic,
-                color: Colors.white70,
-                fontSize: 28 * config.fontScale,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 1.2,
-                shadows: [
-                  Shadow(
-                    blurRadius: 8,
-                    color: Colors.black54,
-                    offset: Offset(2, 2),
+            SizedBox(height: 18 * fontScale),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Compartimento semilla: ${_compartimentoAbierto ? 'ABIERTO' : 'CERRADO'}',
+                  style: TextStyle(
+                    fontSize: 22 * fontScale,
+                    color: textColor,
+                    fontWeight: FontWeight.bold,
+                    shadows: [
+                      Shadow(
+                        blurRadius: 6,
+                        color: Colors.black.withOpacity(0.5),
+                        offset: const Offset(2, 2),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+                // Frase "MOVIMIENTO WASD SOLO DESKTOP" al lado derecho
+                Padding(
+                  padding: EdgeInsets.only(right: 10 * fontScale),
+                  child: Text(
+                    'MOVIMIENTO WASD SOLO DESKTOP',
+                    style: TextStyle(
+                      fontStyle: FontStyle.italic,
+                      color: textColor.withOpacity(0.7),
+                      fontSize: 16 * fontScale,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.2,
+                      shadows: [
+                        Shadow(
+                          blurRadius: 8,
+                          color: Colors.black54,
+                          offset: Offset(2, 2),
+                        ),
+                      ],
+                    ),
+                    textAlign: TextAlign.right,
+                  ),
+                ),
+              ],
             ),
-            SizedBox(height: 16 * config.fontScale),
-            ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: config.accentColor,
-                foregroundColor: Colors.black,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                elevation: 8,
-                minimumSize: Size(56 * config.fontScale, 56 * config.fontScale),
-                padding: EdgeInsets.symmetric(
-                  horizontal: 20 * config.fontScale,
-                  vertical: 12 * config.fontScale,
-                ),
-              ),
-              icon: Icon(Icons.settings, size: 28 * config.fontScale),
-              label: Text(
-                'Configuración',
-                style: TextStyle(
-                  fontSize: 18 * config.fontScale,
-                  fontWeight: FontWeight.bold,
-                  fontFamily: 'Century_Gothic',
-                ),
-              ),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const SettingsView()),
-                );
-              },
-            ),
+            SizedBox(height: 10 * fontScale),
           ],
         ),
       ),
@@ -785,16 +850,61 @@ class RobotControlView extends StatefulWidget {
 }
 
 class _RobotControlViewState extends State<RobotControlView> {
+  bool get _isDesktop =>
+      defaultTargetPlatform == TargetPlatform.macOS ||
+      defaultTargetPlatform == TargetPlatform.linux ||
+      defaultTargetPlatform == TargetPlatform.windows;
+
+  final FocusNode _focusNode = FocusNode();
+
+  void _handleKey(RawKeyEvent event) {
+    // Implement key handling logic if needed
+  }
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final config = ConfigProvider.of(context);
+    // Usa el modo oscuro de la configuración, no el Theme global
+    final isDark = config.darkMode;
     final backgroundImage =
         isDark ? 'lib/assets/osc.jpeg' : 'lib/assets/fond.jpeg';
+
+    final content = Center(
+      child: Text(
+        'Robot Control View',
+        style: TextStyle(
+          color: config.textColor,
+          fontSize: 32 * config.fontScale,
+        ),
+      ),
+    );
 
     return Scaffold(
       body: Stack(
         fit: StackFit.expand,
-        children: [Image.asset(backgroundImage, fit: BoxFit.cover)],
+        children: [
+          Image.asset(backgroundImage, fit: BoxFit.cover),
+          Container(
+            color:
+                isDark
+                    ? Colors.black.withOpacity(0.5)
+                    : Colors.black.withOpacity(0.5),
+          ),
+          _isDesktop
+              ? RawKeyboardListener(
+                focusNode: _focusNode,
+                autofocus: true,
+                onKey: _handleKey,
+                child: content,
+              )
+              : content,
+        ],
       ),
     );
   }

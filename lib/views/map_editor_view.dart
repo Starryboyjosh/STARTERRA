@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../config/app_config.dart';
 import '../config/config_provider.dart';
 
 class MapEditorView extends StatefulWidget {
@@ -47,6 +48,9 @@ class _MapEditorViewState extends State<MapEditorView>
 
   @override
   Widget build(BuildContext context) {
+    final config = ConfigProvider.of(context);
+    final fontScale = config.fontScale;
+
     if (!isDesktop) {
       return const Scaffold(
         body: Center(
@@ -55,10 +59,11 @@ class _MapEditorViewState extends State<MapEditorView>
       );
     }
 
-    final config = ConfigProvider.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final backgroundImage =
         isDark ? 'lib/assets/osc.jpeg' : 'lib/assets/fond.jpeg';
+
+    final screenWidth = MediaQuery.of(context).size.width;
 
     return Scaffold(
       backgroundColor: Colors.grey[900],
@@ -127,9 +132,8 @@ class _MapEditorViewState extends State<MapEditorView>
           if (!_loading)
             Row(
               children: [
-                // Panel izquierdo (menú vertical)
                 Container(
-                  width: 240,
+                  width: 240 * fontScale,
                   color: Colors.grey[850],
                   padding: const EdgeInsets.symmetric(
                     vertical: 32,
@@ -166,7 +170,7 @@ class _MapEditorViewState extends State<MapEditorView>
                     children: [
                       // Barra superior
                       Container(
-                        height: 60,
+                        height: 60 * fontScale,
                         padding: const EdgeInsets.symmetric(horizontal: 20),
                         color: Colors.grey[850],
                         alignment: Alignment.centerLeft,
