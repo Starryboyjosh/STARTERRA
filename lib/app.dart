@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'config/app_config.dart';
 import 'views/desktop_home_view.dart';
 import 'config/config_provider.dart';
 
