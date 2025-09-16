@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../config/config_provider.dart';
+import 'control_loading_screen.dart';
 import '../config/app_config.dart';
 import 'settings_view.dart';
 
@@ -228,6 +229,13 @@ class _ManualControlViewState extends State<ManualControlView>
       parent: _fadeController,
       curve: Curves.easeIn,
     );
+
+    Future.delayed(const Duration(milliseconds: 1200), () {
+      setState(() {
+        _loading = false;
+        _fadeController.forward();
+      });
+    });
 
     if (_isDesktop) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -500,6 +508,9 @@ class _ManualControlViewState extends State<ManualControlView>
   @override
   Widget build(BuildContext context) {
     final config = ConfigProvider.of(context);
+    final isDark = config.darkMode;
+    final backgroundImage =
+        isDark ? 'lib/assets/osc.jpeg' : 'lib/assets/fond.jpeg';
 
     if (_loading) {
       return ControlLoadingScreen(onFinish: _onLoadingFinish);
@@ -826,7 +837,7 @@ class _ManualControlViewState extends State<ManualControlView>
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset('lib/assets/fond.jpeg', fit: BoxFit.cover),
+          Image.asset(backgroundImage, fit: BoxFit.cover),
           Container(color: Colors.black.withOpacity(0.5)),
           _isDesktop
               ? RawKeyboardListener(
@@ -870,7 +881,6 @@ class _RobotControlViewState extends State<RobotControlView> {
   @override
   Widget build(BuildContext context) {
     final config = ConfigProvider.of(context);
-    // Usa el modo oscuro de la configuración, no el Theme global
     final isDark = config.darkMode;
     final backgroundImage =
         isDark ? 'lib/assets/osc.jpeg' : 'lib/assets/fond.jpeg';
@@ -890,12 +900,7 @@ class _RobotControlViewState extends State<RobotControlView> {
         fit: StackFit.expand,
         children: [
           Image.asset(backgroundImage, fit: BoxFit.cover),
-          Container(
-            color:
-                isDark
-                    ? Colors.black.withOpacity(0.5)
-                    : Colors.black.withOpacity(0.5),
-          ),
+          Container(color: Colors.black.withOpacity(0.5)),
           _isDesktop
               ? RawKeyboardListener(
                 focusNode: _focusNode,
