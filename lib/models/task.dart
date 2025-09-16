@@ -33,4 +33,7 @@ class Task extends HiveObject {
 
   // Nuevo getter para saber si es tarea de robot
   bool get isRobotTask => type.toLowerCase() == 'robot';
+
+  // Nuevo getter para saber si es tarea de usuario
+  bool get isUserTask => type.toLowerCase() == 'usuario';
 }

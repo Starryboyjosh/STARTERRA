@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:table_calendar/table_calendar.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../models/task.dart';
 import '../config/config_provider.dart';
 import '../config/app_config.dart';
 import 'settings_view.dart';
+import 'scheduler/module_add_button.dart';
+import 'scheduler/module_task_list.dart';
+import 'scheduler/module_utils.dart';
+import '../services/task_storage.dart';
 
 class SchedulerView extends StatefulWidget {
   const SchedulerView({super.key});
@@ -17,28 +20,9 @@ class _SchedulerViewState extends State<SchedulerView>
     with SingleTickerProviderStateMixin {
   DateTime _focusedDay = DateTime.now();
   DateTime? _selectedDay;
-  final Map<DateTime, List<Map<String, dynamic>>> _events = {};
-  final TextEditingController _eventController = TextEditingController();
-  TimeOfDay? _selectedTime;
-  String _selectedType = 'Siembra';
-  String _selectedOwner = 'Robot';
-  String _calendarShape = 'Rectangular'; // Solo rectangular y cuadrado
-  final List<String> _calendarShapes = ['Rectangular', 'Cuadrado'];
-
-  final List<String> _types = [
-    'Siembra',
-    'Riego',
-    'Fertilización',
-    'Cosecha',
-    'Otro',
-  ];
-  final List<String> _owners = ['Robot', 'Usuario'];
-
   bool _loading = true;
   late AnimationController _fadeController;
   late Animation<double> _fadeAnimation;
-
-  late final Box<Task> taskBox;
 
   @override
   void initState() {
@@ -57,180 +41,14 @@ class _SchedulerViewState extends State<SchedulerView>
         _loading = false;
       });
     });
-
-    taskBox = Hive.box<Task>('tasksBox');
-
-    // Cargar tareas guardadas
-    for (var task in taskBox.values) {
-      final dayKey = DateTime(task.time.year, task.time.month, task.time.day);
-      if (_events[dayKey] == null) _events[dayKey] = [];
-      _events[dayKey]!.add({
-        'event': task.title,
-        'time': TimeOfDay(hour: task.time.hour, minute: task.time.minute),
-        'type': task.type,
-        'owner': task.isRobotTask ? 'Robot' : 'Usuario',
-      });
-    }
-  }
-
-  List<Map<String, dynamic>> _getEventsForDay(DateTime day) {
-    return _events[DateTime(day.year, day.month, day.day)] ?? [];
-  }
-
-  void _addEvent(String event, TimeOfDay? time, String type, String owner) {
-    final dayKey = DateTime(
-      _selectedDay!.year,
-      _selectedDay!.month,
-      _selectedDay!.day,
-    );
-    setState(() {
-      if (_events[dayKey] == null) {
-        _events[dayKey] = [];
-      }
-      _events[dayKey]!.add({
-        'event': event,
-        'time': time,
-        'type': type,
-        'owner': owner,
-      });
-
-      final dateTime = DateTime(
-        _selectedDay!.year,
-        _selectedDay!.month,
-        _selectedDay!.day,
-        time!.hour,
-        time.minute,
-      );
-      taskBox.add(Task(title: event, type: type, time: dateTime));
-    });
-
-    _eventController.clear();
-    _selectedTime = null;
-    _selectedType = _types[0];
-    _selectedOwner = _owners[0];
-  }
-
-  void _removeEvent(DateTime day, int index) {
-    final dayKey = DateTime(day.year, day.month, day.day);
-
-    setState(() {
-      final event = _events[dayKey]![index];
-
-      // Eliminar de Hive
-      final taskToDelete = taskBox.values.firstWhere(
-        (t) =>
-            t.title == event['event'] &&
-            t.type == event['type'] &&
-            t.time.hour == (event['time'] as TimeOfDay).hour &&
-            t.time.minute == (event['time'] as TimeOfDay).minute,
-      );
-      taskToDelete.delete();
-
-      _events[dayKey]?.removeAt(index);
-      if (_events[dayKey]?.isEmpty ?? false) {
-        _events.remove(dayKey);
-      }
-    });
-  }
-
-  Future<void> _pickTime(BuildContext context) async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: _selectedTime ?? TimeOfDay.now(),
-    );
-    if (picked != null) {
-      setState(() {
-        _selectedTime = picked;
-      });
-    }
-  }
-
-  void _showError(String message) {
-    showDialog(
-      context: context,
-      builder:
-          (context) => AlertDialog(
-            backgroundColor: Colors.teal.shade50,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(24),
-            ),
-            content: Padding(
-              padding: const EdgeInsets.symmetric(
-                vertical: 24.0,
-                horizontal: 8,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.info_outline,
-                    color: Colors.teal.shade700,
-                    size: 48,
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    message,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontFamily: 'Century_Gothic',
-                      fontSize: 28,
-                      color: Colors.black87,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            actions: [
-              Center(
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.teal.shade700,
-                    foregroundColor: Colors.white,
-                    textStyle: const TextStyle(
-                      fontFamily: 'Century_Gothic',
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    elevation: 0,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 32,
-                      vertical: 12,
-                    ),
-                  ),
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Aceptar'),
-                ),
-              ),
-            ],
-          ),
-    );
-  }
-
-  bool _isInPast(DateTime date, TimeOfDay? time) {
-    if (date == null || time == null) return false;
-    final now = DateTime.now();
-    final selectedDateTime = DateTime(
-      date.year,
-      date.month,
-      date.day,
-      time.hour,
-      time.minute,
-    );
-    return selectedDateTime.isBefore(now);
   }
 
   @override
   void dispose() {
-    _eventController.dispose();
     _fadeController.dispose();
     super.dispose();
   }
 
-  // Helper para obtener los días del mes
   List<DateTime> _daysInMonth(DateTime month) {
     final firstDay = DateTime(month.year, month.month, 1);
     final lastDay = DateTime(month.year, month.month + 1, 0);
@@ -240,7 +58,6 @@ class _SchedulerViewState extends State<SchedulerView>
     );
   }
 
-  // Helper para obtener el nombre del mes
   String _monthName(int month) {
     const names = [
       'Enero',
@@ -263,14 +80,12 @@ class _SchedulerViewState extends State<SchedulerView>
   Widget build(BuildContext context) {
     final config = ConfigProvider.of(context);
     final fontScale = config.fontScale;
-
-    // Elimina calendarSize
-    double calendarWidth = 175 * fontScale; // la mitad de 350
-    double calendarHeight = 160 * fontScale; // la mitad de 320
+    double calendarWidth = 175 * fontScale;
+    double calendarHeight = 160 * fontScale;
     BorderRadiusGeometry? calendarBorderRadius = BorderRadius.circular(24);
 
     final days = _daysInMonth(_focusedDay);
-    final firstWeekday = days.first.weekday % 7; // 0=Domingo, 6=Sábado
+    final firstWeekday = days.first.weekday % 7;
 
     return Scaffold(
       body: Stack(
@@ -369,7 +184,6 @@ class _SchedulerViewState extends State<SchedulerView>
                         ),
                       ),
                       SizedBox(height: 8 * fontScale),
-                      // Botón de configuración arriba del calendario
                       Align(
                         alignment: Alignment.centerRight,
                         child: ElevatedButton.icon(
@@ -421,7 +235,7 @@ class _SchedulerViewState extends State<SchedulerView>
                           child: Column(
                             children: [
                               AspectRatio(
-                                aspectRatio: 7 / 2.5, // más compacto
+                                aspectRatio: 7 / 2.5,
                                 child: Container(
                                   width: calendarWidth,
                                   height: calendarHeight,
@@ -431,7 +245,6 @@ class _SchedulerViewState extends State<SchedulerView>
                                   ),
                                   child: Column(
                                     children: [
-                                      // Mes y navegación
                                       Row(
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
@@ -478,7 +291,6 @@ class _SchedulerViewState extends State<SchedulerView>
                                         ],
                                       ),
                                       SizedBox(height: 8 * fontScale),
-                                      // Días de la semana
                                       Row(
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
@@ -533,7 +345,6 @@ class _SchedulerViewState extends State<SchedulerView>
                                         ],
                                       ),
                                       SizedBox(height: 8 * fontScale),
-                                      // Días del mes
                                       Expanded(
                                         child: GridView.builder(
                                           physics:
@@ -541,8 +352,7 @@ class _SchedulerViewState extends State<SchedulerView>
                                           gridDelegate:
                                               SliverGridDelegateWithFixedCrossAxisCount(
                                                 crossAxisCount: 7,
-                                                childAspectRatio:
-                                                    4.0, // cuadros mucho más pequeños
+                                                childAspectRatio: 4.0,
                                                 mainAxisSpacing: 2,
                                                 crossAxisSpacing: 2,
                                               ),
@@ -555,13 +365,10 @@ class _SchedulerViewState extends State<SchedulerView>
                                                 days[idx - firstWeekday];
                                             final isSelected =
                                                 _selectedDay != null &&
-                                                day.year ==
-                                                    _selectedDay!.year &&
-                                                day.month ==
-                                                    _selectedDay!.month &&
-                                                day.day == _selectedDay!.day;
-                                            final hasEvent =
-                                                _getEventsForDay(
+                                                isSameDay(day, _selectedDay!);
+                                            // --- NUEVO: Verifica si hay tareas para ese día ---
+                                            final hasTasks =
+                                                TaskStorage.getTasksForDay(
                                                   day,
                                                 ).isNotEmpty;
                                             return GestureDetector(
@@ -575,11 +382,6 @@ class _SchedulerViewState extends State<SchedulerView>
                                                   color:
                                                       isSelected
                                                           ? config.accentColor
-                                                          : hasEvent
-                                                          ? Colors
-                                                              .tealAccent
-                                                              .shade100
-                                                              .withOpacity(0.7)
                                                           : Colors.black
                                                               .withOpacity(0.3),
                                                   borderRadius:
@@ -595,19 +397,38 @@ class _SchedulerViewState extends State<SchedulerView>
                                                           )
                                                           : null,
                                                 ),
-                                                child: Center(
-                                                  child: Text(
-                                                    '${day.day}',
-                                                    style: TextStyle(
-                                                      color:
-                                                          isSelected
-                                                              ? Colors.black
-                                                              : Colors.white,
-                                                      fontSize: 18 * fontScale,
-                                                      fontWeight:
-                                                          FontWeight.bold,
+                                                child: Stack(
+                                                  alignment: Alignment.center,
+                                                  children: [
+                                                    Text(
+                                                      '${day.day}',
+                                                      style: TextStyle(
+                                                        color:
+                                                            isSelected
+                                                                ? Colors.black
+                                                                : Colors.white,
+                                                        fontSize:
+                                                            18 * fontScale,
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                      ),
                                                     ),
-                                                  ),
+                                                    if (hasTasks)
+                                                      Positioned(
+                                                        bottom: 6,
+                                                        child: Container(
+                                                          width: 10,
+                                                          height: 10,
+                                                          decoration: BoxDecoration(
+                                                            color:
+                                                                config
+                                                                    .accentColor,
+                                                            shape:
+                                                                BoxShape.circle,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                  ],
                                                 ),
                                               ),
                                             );
@@ -628,162 +449,18 @@ class _SchedulerViewState extends State<SchedulerView>
                                   ),
                                 ),
                                 const SizedBox(height: 8),
-                                ..._getEventsForDay(
-                                  _selectedDay!,
-                                ).asMap().entries.map((entry) {
-                                  final idx = entry.key;
-                                  final event = entry.value;
-                                  return ListTile(
-                                    title: Text(
-                                      '${event['event']}'
-                                      '${event['time'] != null ? ' - ${event['time'].format(context)}' : ''}'
-                                      ' (${event['type']}, ${event['owner']})',
-                                      style: TextStyle(
-                                        color:
-                                            event['owner'] == 'Robot'
-                                                ? Colors.tealAccent.shade100
-                                                : Colors.orangeAccent.shade100,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    trailing: IconButton(
-                                      icon: const Icon(
-                                        Icons.delete,
-                                        color: Colors.redAccent,
-                                      ),
-                                      onPressed:
-                                          () =>
-                                              _removeEvent(_selectedDay!, idx),
-                                    ),
-                                  );
-                                }),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: TextField(
-                                        controller: _eventController,
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                        ),
-                                        decoration: InputDecoration(
-                                          hintText: 'Agregar evento',
-                                          hintStyle: TextStyle(
-                                            color: Colors.tealAccent.shade100,
-                                          ),
-                                          enabledBorder: UnderlineInputBorder(
-                                            borderSide: BorderSide(
-                                              color: Colors.tealAccent.shade100,
-                                            ),
-                                          ),
-                                          focusedBorder: UnderlineInputBorder(
-                                            borderSide: BorderSide(
-                                              color: Colors.teal.shade700,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    IconButton(
-                                      icon: Icon(
-                                        Icons.access_time,
-                                        color: Colors.tealAccent.shade100,
-                                      ),
-                                      onPressed: () => _pickTime(context),
-                                      tooltip:
-                                          _selectedTime == null
-                                              ? 'Seleccionar hora'
-                                              : 'Hora: ${_selectedTime!.format(context)}',
-                                    ),
-                                    DropdownButton<String>(
-                                      value: _selectedType,
-                                      dropdownColor: Colors.black87,
-                                      style: TextStyle(
-                                        color: Colors.tealAccent.shade100,
-                                        fontFamily: 'Century_Gothic',
-                                      ),
-                                      underline: Container(),
-                                      items:
-                                          _types
-                                              .map(
-                                                (type) => DropdownMenuItem(
-                                                  value: type,
-                                                  child: Text(type),
-                                                ),
-                                              )
-                                              .toList(),
-                                      onChanged: (value) {
-                                        setState(() {
-                                          _selectedType = value!;
-                                        });
-                                      },
-                                    ),
-                                    DropdownButton<String>(
-                                      value: _selectedOwner,
-                                      dropdownColor: Colors.black87,
-                                      style: TextStyle(
-                                        color: Colors.tealAccent.shade100,
-                                        fontFamily: 'Century_Gothic',
-                                      ),
-                                      underline: Container(),
-                                      items:
-                                          _owners
-                                              .map(
-                                                (owner) => DropdownMenuItem(
-                                                  value: owner,
-                                                  child: Text(owner),
-                                                ),
-                                              )
-                                              .toList(),
-                                      onChanged: (value) {
-                                        setState(() {
-                                          _selectedOwner = value!;
-                                        });
-                                      },
-                                    ),
-                                    IconButton(
-                                      icon: Icon(
-                                        Icons.add_circle,
-                                        color: Colors.tealAccent.shade100,
-                                      ),
-                                      onPressed: () {
-                                        if (_eventController.text
-                                            .trim()
-                                            .isEmpty) {
-                                          _showError(
-                                            'Es necesario llenar el espacio de evento.',
-                                          );
-                                          return;
-                                        }
-                                        if (_selectedDay == null) {
-                                          _showError(
-                                            'Selecciona un día en el calendario.',
-                                          );
-                                          return;
-                                        }
-                                        if (_selectedTime == null) {
-                                          _showError(
-                                            'Selecciona una hora para la tarea.',
-                                          );
-                                          return;
-                                        }
-                                        if (_isInPast(
-                                          _selectedDay!,
-                                          _selectedTime,
-                                        )) {
-                                          _showError(
-                                            'No es posible agregar tareas en el pasado.',
-                                          );
-                                          return;
-                                        }
-                                        _addEvent(
-                                          _eventController.text.trim(),
-                                          _selectedTime,
-                                          _selectedType,
-                                          _selectedOwner,
-                                        );
-                                      },
-                                    ),
-                                  ],
+                                SizedBox(
+                                  height: 260,
+                                  child: TaskList(
+                                    day: _selectedDay!,
+                                    onRefresh: () => setState(() {}),
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                buildAddTaskButton(
+                                  context: context,
+                                  selectedDay: _selectedDay!,
+                                  onTaskAdded: () => setState(() {}),
                                 ),
                               ],
                             ],

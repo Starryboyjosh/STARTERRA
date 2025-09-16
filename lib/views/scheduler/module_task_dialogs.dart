@@ -183,7 +183,7 @@ Future<void> showAddTaskDialog({
                     );
                   } else {
                     newTask = Task(
-                      type: 'humano',
+                      type: 'usuario',
                       title: descripcion,
                       time: fecha,
                     );

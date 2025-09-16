@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import '../config/app_config.dart';
 import '../config/config_provider.dart';
-import 'scheduler_view.dart' hide EdgeInsets;
+import 'scheduler_view.dart';
 import 'robot_control_view.dart';
 import 'map_editor_view.dart';
 import 'settings_view.dart';
