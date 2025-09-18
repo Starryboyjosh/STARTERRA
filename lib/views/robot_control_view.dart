@@ -2,12 +2,15 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart'; // <-- AÑADIDO: Para acceder al servicio
+import '../services/mqtt_service.dart'; // <-- AÑADIDO: Importamos el servicio
 import '../config/config_provider.dart';
 import 'control_loading_screen.dart';
 import '../config/app_config.dart';
 import 'settings_view.dart';
 
 // --- Pantalla de carga animada con control de videojuego ---
+// ESTA PARTE NO NECESITA CAMBIOS
 class ControlLoadingScreen extends StatefulWidget {
   final VoidCallback onFinish;
   const ControlLoadingScreen({super.key, required this.onFinish});
@@ -34,7 +37,9 @@ class _ControlLoadingScreenState extends State<ControlLoadingScreen>
   Future<void> _simulateLoading() async {
     for (int i = 1; i <= 100; i++) {
       await Future.delayed(const Duration(milliseconds: 12));
-      setState(() => _progress = i / 100);
+      if (mounted) {
+        setState(() => _progress = i / 100);
+      }
     }
     widget.onFinish();
   }
@@ -53,7 +58,6 @@ class _ControlLoadingScreenState extends State<ControlLoadingScreen>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Dibujo animado de control de videojuego
             SizedBox(
               width: 220,
               height: 160,
@@ -79,7 +83,7 @@ class _ControlLoadingScreenState extends State<ControlLoadingScreen>
             ),
             const SizedBox(height: 24),
             Text(
-              'Cargando...',
+              'Conectando con STARTERRA...',
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 22,
@@ -95,18 +99,16 @@ class _ControlLoadingScreenState extends State<ControlLoadingScreen>
   }
 }
 
+// ESTA PARTE TAMPOCO NECESITA CAMBIOS
 class GamepadPainter extends CustomPainter {
   final double animationValue;
   GamepadPainter(this.animationValue);
-
   @override
   void paint(Canvas canvas, Size size) {
     final bodyPaint = Paint()..color = Colors.grey.shade800;
     final accentPaint = Paint()..color = Colors.greenAccent;
     final buttonPaint = Paint()..color = Colors.white;
     final shadowPaint = Paint()..color = Colors.black.withOpacity(0.3);
-
-    // Sombra
     canvas.drawOval(
       Rect.fromCenter(
         center: Offset(size.width / 2, size.height * 0.85),
@@ -115,8 +117,6 @@ class GamepadPainter extends CustomPainter {
       ),
       shadowPaint,
     );
-
-    // Cuerpo del control
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromCenter(
@@ -128,8 +128,6 @@ class GamepadPainter extends CustomPainter {
       ),
       bodyPaint,
     );
-
-    // Palancas animadas
     final stickOffset = sin(animationValue * 2 * pi) * 8;
     canvas.drawCircle(
       Offset(size.width / 2 - 45, size.height / 2 + stickOffset),
@@ -141,8 +139,6 @@ class GamepadPainter extends CustomPainter {
       12,
       accentPaint,
     );
-
-    // Botones
     canvas.drawCircle(
       Offset(size.width / 2 + 60, size.height / 2 - 10),
       8,
@@ -163,8 +159,6 @@ class GamepadPainter extends CustomPainter {
       8,
       buttonPaint,
     );
-
-    // D-pad
     canvas.drawRect(
       Rect.fromCenter(
         center: Offset(size.width / 2 - 60, size.height / 2 + 15),
@@ -202,6 +196,9 @@ class _ManualControlViewState extends State<ManualControlView>
   late AnimationController _fadeController;
   late Animation<double> _fadeAnimation;
 
+  // <-- AÑADIDO: Variable para guardar la instancia del servicio MQTT
+  late MqttService mqttService;
+
   // Control manual
   String _movimiento = 'Quieto';
   bool _taladroActivo = false;
@@ -221,6 +218,13 @@ class _ManualControlViewState extends State<ManualControlView>
   @override
   void initState() {
     super.initState();
+
+    // <-- AÑADIDO: Obtenemos el servicio y nos conectamos al robot
+    mqttService = Provider.of<MqttService>(context, listen: false);
+    if (mqttService.connectionState.value != MqttConnectionState.connected) {
+      mqttService.connect();
+    }
+
     _fadeController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 800),
@@ -230,12 +234,8 @@ class _ManualControlViewState extends State<ManualControlView>
       curve: Curves.easeIn,
     );
 
-    Future.delayed(const Duration(milliseconds: 1200), () {
-      setState(() {
-        _loading = false;
-        _fadeController.forward();
-      });
-    });
+    // Simulación de carga, ahora podemos usar la pantalla de carga real
+    // Future.delayed(const Duration(milliseconds: 1200), _onLoadingFinish);
 
     if (_isDesktop) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -260,76 +260,106 @@ class _ManualControlViewState extends State<ManualControlView>
 
   void _handleKey(RawKeyEvent event) {
     if (!_isDesktop) return;
+    String newMov = _movimiento;
 
     if (event is RawKeyDownEvent) {
       switch (event.logicalKey.keyLabel.toLowerCase()) {
         case 'w':
-          _setMovimiento('Avanzando');
+          newMov = 'Avanzando';
           break;
         case 'a':
-          _setMovimiento('Izquierda');
+          newMov = 'Izquierda';
           break;
         case 's':
-          _setMovimiento('Retrocediendo');
+          newMov = 'Retrocediendo';
           break;
         case 'd':
-          _setMovimiento('Derecha');
+          newMov = 'Derecha';
           break;
       }
     } else if (event is RawKeyUpEvent) {
       final key = event.logicalKey.keyLabel.toLowerCase();
       if (['w', 'a', 's', 'd'].contains(key)) {
-        _setMovimiento('Quieto');
+        newMov = 'Quieto';
       }
+    }
+
+    if (newMov != _movimiento) {
+      _setMovimiento(newMov);
     }
   }
 
+  // <-- MODIFICADO: Esta función ahora también envía el comando MQTT
   void _setMovimiento(String mov) {
     setState(() => _movimiento = mov);
-    debugPrint('Movimiento: $mov');
+    // Mapeamos el texto de la UI al comando que entiende el robot
+    String command;
+    switch (mov.toLowerCase()) {
+      case 'avanzando':
+        command = 'forward';
+        break;
+      case 'retrocediendo':
+        command = 'backward';
+        break;
+      case 'izquierda':
+        command = 'left';
+        break;
+      case 'derecha':
+        command = 'right';
+        break;
+      default:
+        command = 'stop';
+    }
+    // Enviamos el comando a través del servicio MQTT con una velocidad fija de 0.5
+    mqttService.sendManualControl(command, 0.5);
+    debugPrint('MQTT Movimiento enviado: $command');
   }
 
+  // <-- MODIFICADO: Esta función ahora también envía el comando MQTT
   void _toggleTaladro() {
     setState(() => _taladroActivo = !_taladroActivo);
-    debugPrint('Taladro: ${_taladroActivo ? 'Activado' : 'Desactivado'}');
+    mqttService.sendExecuteCommand('toggle_drill');
+    debugPrint('MQTT Comando enviado: toggle_drill');
   }
 
+  // <-- MODIFICADO: Esta función ahora también envía el comando MQTT
   void _abrirCompartimento() {
     setState(() => _compartimentoAbierto = true);
-    debugPrint('Compartimento abierto');
+    mqttService.sendExecuteCommand('open_compartment');
+    debugPrint('MQTT Comando enviado: open_compartment');
   }
 
+  // <-- MODIFICADO: Esta función ahora también envía el comando MQTT
   void _cerrarCompartimento() {
     setState(() => _compartimentoAbierto = false);
-    debugPrint('Compartimento cerrado');
+    mqttService.sendExecuteCommand('close_compartment');
+    debugPrint('MQTT Comando enviado: close_compartment');
   }
 
   void _onJoystickChanged(Offset offset) {
-    setState(() {
-      _joystickOffset = offset;
-    });
+    setState(() => _joystickOffset = offset);
 
     if (offset.distance < 15) {
-      _setMovimiento('Quieto');
+      if (_movimiento != 'Quieto') _setMovimiento('Quieto');
       return;
     }
     final angle = offset.direction;
+    String newMov;
     if (angle >= -pi / 4 && angle < pi / 4) {
-      _setMovimiento('Derecha');
+      newMov = 'Derecha';
     } else if (angle >= pi / 4 && angle < 3 * pi / 4) {
-      _setMovimiento('Retrocediendo');
+      newMov = 'Retrocediendo';
     } else if (angle >= -3 * pi / 4 && angle < -pi / 4) {
-      _setMovimiento('Avanzando');
+      newMov = 'Avanzando';
     } else {
-      _setMovimiento('Izquierda');
+      newMov = 'Izquierda';
     }
+    if (newMov != _movimiento) _setMovimiento(newMov);
   }
 
   void _onJoystickEnd() {
-    setState(() {
-      _joystickOffset = Offset.zero;
-    });
-    _setMovimiento('Quieto');
+    setState(() => _joystickOffset = Offset.zero);
+    if (_movimiento != 'Quieto') _setMovimiento('Quieto');
   }
 
   Widget _controlButton(IconData icon, String label, AppConfig config) {
@@ -337,21 +367,17 @@ class _ManualControlViewState extends State<ManualControlView>
       onPressed: () => _setMovimiento(label),
       style: ElevatedButton.styleFrom(
         backgroundColor: Colors.black.withOpacity(0.7),
-        foregroundColor: config.textColor, // <-- Cambiado a textColor
+        foregroundColor: config.textColor,
         minimumSize: Size(120 * config.fontScale, 120 * config.fontScale),
         textStyle: TextStyle(
           fontSize: 28 * config.fontScale,
           fontFamily: 'Century_Gothic',
-          color: config.textColor, // <-- Cambiado a textColor
+          color: config.textColor,
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
         elevation: 10,
       ),
-      child: Icon(
-        icon,
-        size: 54 * config.fontScale,
-        color: config.textColor,
-      ), // <-- Cambiado a textColor
+      child: Icon(icon, size: 54 * config.fontScale, color: config.textColor),
     );
   }
 
@@ -404,7 +430,7 @@ class _ManualControlViewState extends State<ManualControlView>
                     alignment: Alignment.topCenter,
                     child: Icon(
                       Icons.arrow_upward,
-                      color: config.textColor, // <-- Cambiado a textColor
+                      color: config.textColor,
                       size: 60 * config.fontScale,
                     ),
                   ),
@@ -412,7 +438,7 @@ class _ManualControlViewState extends State<ManualControlView>
                     alignment: Alignment.bottomCenter,
                     child: Icon(
                       Icons.arrow_downward,
-                      color: config.textColor, // <-- Cambiado a textColor
+                      color: config.textColor,
                       size: 60 * config.fontScale,
                     ),
                   ),
@@ -420,7 +446,7 @@ class _ManualControlViewState extends State<ManualControlView>
                     alignment: Alignment.centerLeft,
                     child: Icon(
                       Icons.arrow_back,
-                      color: config.textColor, // <-- Cambiado a textColor
+                      color: config.textColor,
                       size: 60 * config.fontScale,
                     ),
                   ),
@@ -428,7 +454,7 @@ class _ManualControlViewState extends State<ManualControlView>
                     alignment: Alignment.centerRight,
                     child: Icon(
                       Icons.arrow_forward,
-                      color: config.textColor, // <-- Cambiado a textColor
+                      color: config.textColor,
                       size: 60 * config.fontScale,
                     ),
                   ),
@@ -468,39 +494,6 @@ class _ManualControlViewState extends State<ManualControlView>
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _toggleButton({
-    required IconData iconOn,
-    required IconData iconOff,
-    required bool active,
-    required String labelOn,
-    required String labelOff,
-    required VoidCallback onTap,
-    required AppConfig config,
-  }) {
-    return ElevatedButton.icon(
-      onPressed: onTap,
-      icon: Icon(active ? iconOn : iconOff, size: 36 * config.fontScale),
-      label: Text(
-        active ? labelOn : labelOff,
-        style: TextStyle(fontSize: 28 * config.fontScale),
-      ),
-      style: ElevatedButton.styleFrom(
-        backgroundColor: active ? Colors.red.shade700 : Colors.teal.shade700,
-        foregroundColor: config.accentColor,
-        minimumSize: Size(
-          180 * config.fontScale,
-          60 * config.fontScale,
-        ), // tamaño compacto
-        textStyle: TextStyle(
-          fontSize: 28 * config.fontScale,
-          fontFamily: 'Century_Gothic',
-        ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-        elevation: 10,
       ),
     );
   }
@@ -570,7 +563,47 @@ class _ManualControlViewState extends State<ManualControlView>
                 ],
               ),
             ),
+
+            // <-- AÑADIDO: Widgets para mostrar el estado de la conexión y feedback
             SizedBox(height: 18 * fontScale),
+            Column(
+              children: [
+                ValueListenableBuilder<MqttConnectionState>(
+                  valueListenable: mqttService.connectionState,
+                  builder: (context, state, child) {
+                    Color statusColor =
+                        state == MqttConnectionState.connected
+                            ? Colors.greenAccent
+                            : Colors.orangeAccent;
+                    String statusText = "Estado: ${state.name.toUpperCase()}";
+                    return Text(
+                      statusText,
+                      style: TextStyle(
+                        color: statusColor,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18 * fontScale,
+                      ),
+                    );
+                  },
+                ),
+                SizedBox(height: 8 * fontScale),
+                ValueListenableBuilder<String>(
+                  valueListenable: mqttService.lastTaskFeedback,
+                  builder: (context, feedback, child) {
+                    return Text(
+                      feedback,
+                      style: TextStyle(
+                        color: textColor.withOpacity(0.8),
+                        fontStyle: FontStyle.italic,
+                        fontSize: 16 * fontScale,
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+            SizedBox(height: 18 * fontScale),
+
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -579,7 +612,6 @@ class _ManualControlViewState extends State<ManualControlView>
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      // Frase informativa sobre la acción del robot
                       Padding(
                         padding: EdgeInsets.only(bottom: 10 * fontScale),
                         child: Text(
@@ -759,138 +791,9 @@ class _ManualControlViewState extends State<ManualControlView>
                     elevation: 8,
                   ),
                 ),
-                SizedBox(width: 18 * fontScale),
-                ElevatedButton.icon(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const SettingsView()),
-                    );
-                  },
-                  icon: Icon(Icons.settings, size: 28 * fontScale),
-                  label: Text(
-                    'Configuración',
-                    style: TextStyle(fontSize: 18 * fontScale),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: accent,
-                    foregroundColor: textColor,
-                    minimumSize: Size(140 * fontScale, 44 * fontScale),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    elevation: 8,
-                  ),
-                ),
               ],
             ),
-            SizedBox(height: 18 * fontScale),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Compartimento semilla: ${_compartimentoAbierto ? 'ABIERTO' : 'CERRADO'}',
-                  style: TextStyle(
-                    fontSize: 22 * fontScale,
-                    color: textColor,
-                    fontWeight: FontWeight.bold,
-                    shadows: [
-                      Shadow(
-                        blurRadius: 6,
-                        color: Colors.black.withOpacity(0.5),
-                        offset: const Offset(2, 2),
-                      ),
-                    ],
-                  ),
-                ),
-                // Frase "MOVIMIENTO WASD SOLO DESKTOP" al lado derecho
-                Padding(
-                  padding: EdgeInsets.only(right: 10 * fontScale),
-                  child: Text(
-                    'MOVIMIENTO WASD SOLO DESKTOP',
-                    style: TextStyle(
-                      fontStyle: FontStyle.italic,
-                      color: textColor.withOpacity(0.7),
-                      fontSize: 16 * fontScale,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.2,
-                      shadows: [
-                        Shadow(
-                          blurRadius: 8,
-                          color: Colors.black54,
-                          offset: Offset(2, 2),
-                        ),
-                      ],
-                    ),
-                    textAlign: TextAlign.right,
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: 10 * fontScale),
           ],
-        ),
-      ),
-    );
-
-    return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset(backgroundImage, fit: BoxFit.cover),
-          Container(color: Colors.black.withOpacity(0.5)),
-          _isDesktop
-              ? RawKeyboardListener(
-                focusNode: _focusNode,
-                autofocus: true,
-                onKey: _handleKey,
-                child: content,
-              )
-              : content,
-        ],
-      ),
-    );
-  }
-}
-
-class RobotControlView extends StatefulWidget {
-  const RobotControlView({super.key});
-
-  @override
-  State<RobotControlView> createState() => _RobotControlViewState();
-}
-
-class _RobotControlViewState extends State<RobotControlView> {
-  bool get _isDesktop =>
-      defaultTargetPlatform == TargetPlatform.macOS ||
-      defaultTargetPlatform == TargetPlatform.linux ||
-      defaultTargetPlatform == TargetPlatform.windows;
-
-  final FocusNode _focusNode = FocusNode();
-
-  void _handleKey(RawKeyEvent event) {
-    // Implement key handling logic if needed
-  }
-
-  @override
-  void dispose() {
-    _focusNode.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final config = ConfigProvider.of(context);
-    final isDark = config.darkMode;
-    final backgroundImage =
-        isDark ? 'lib/assets/osc.jpeg' : 'lib/assets/fond.jpeg';
-
-    final content = Center(
-      child: Text(
-        'Robot Control View',
-        style: TextStyle(
-          color: config.textColor,
-          fontSize: 32 * config.fontScale,
         ),
       ),
     );
