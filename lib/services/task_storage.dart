@@ -1,64 +1,56 @@
+// lib/services/task_storage.dart
+
 import 'package:hive_flutter/hive_flutter.dart';
 import '../models/task.dart';
+import 'package:flutter/foundation.dart';
+
+// --- FUNCIÓN AUXILIAR AÑADIDA ---
+// Compara dos fechas ignorando la hora.
+bool isSameDay(DateTime? a, DateTime? b) {
+  if (a == null || b == null) {
+    return false;
+  }
+  return a.year == b.year && a.month == b.month && a.day == b.day;
+}
+// ---------------------------------
 
 class TaskStorage {
   static const String boxName = 'tasksBox';
 
-  /// Guarda una tarea
+  static Box<Task> _getBox() {
+    return Hive.box<Task>(boxName);
+  }
+
   static Future<void> addTask(Task task) async {
-    final box = Hive.box<Task>(boxName);
+    final box = _getBox();
     await box.add(task);
 
-    // Si la tarea es sembrar (tipo robot con duración)
-    if (task.type == 'robot' && task.durationDays != null) {
-      // Fecha base para cosecha
+    if (task.type == 'robot' &&
+        task.durationDays != null &&
+        task.durationDays! > 0) {
       final baseHarvestDate = task.time.add(Duration(days: task.durationDays!));
-
-      // Crear tarea de cosecha como humana
       final harvestTask = Task(
-        type: 'humano',
-        title: 'Cosechar ${task.title}',
+        type: 'usuario',
+        title: 'Cosechar ${task.title.replaceAll("Plantar en", "").trim()}',
         time: baseHarvestDate,
       );
-
       await box.add(harvestTask);
     }
   }
 
-  /// Elimina una tarea por índice
-  static Future<void> deleteTask(int index) async {
-    final box = Hive.box<Task>(boxName);
-    await box.deleteAt(index);
+  static Future<void> updateTask(dynamic key, Task task) async {
+    final box = _getBox();
+    await box.put(key, task);
   }
 
-  /// Actualiza una tarea existente
-  static Future<void> updateTask(int index, Task updatedTask) async {
-    final box = Hive.box<Task>(boxName);
-    await box.putAt(index, updatedTask);
+  static Future<void> deleteTask(dynamic key) async {
+    final box = _getBox();
+    await box.delete(key);
   }
 
-  /// Retorna todas las tareas como lista
-  static List<Task> getAllTasks() {
-    final box = Hive.box<Task>(boxName);
-    return box.values.toList();
-  }
-
-  /// Filtra tareas por fecha (solo día, ignora hora)
   static List<Task> getTasksForDay(DateTime day) {
-    final box = Hive.box<Task>(boxName);
-    return box.values
-        .where(
-          (task) =>
-              task.time.year == day.year &&
-              task.time.month == day.month &&
-              task.time.day == day.day,
-        )
-        .toList();
-  }
-
-  /// Borra todas las tareas (útil para pruebas)
-  static Future<void> clearAll() async {
-    final box = Hive.box<Task>(boxName);
-    await box.clear();
+    final box = _getBox();
+    // Ahora 'isSameDay' está definida y la puede encontrar.
+    return box.values.where((task) => isSameDay(task.time, day)).toList();
   }
 }

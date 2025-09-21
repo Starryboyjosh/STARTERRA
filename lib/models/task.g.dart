@@ -23,13 +23,14 @@ class TaskAdapter extends TypeAdapter<Task> {
       durationDays: fields[3] as int?,
       variationBefore: fields[4] as int?,
       variationAfter: fields[5] as int?,
+      details: (fields[6] as Map).cast<String, dynamic>(),
     );
   }
 
   @override
   void write(BinaryWriter writer, Task obj) {
     writer
-      ..writeByte(6)
+      ..writeByte(7) // <-- Se actualiza el número de campos a 7
       ..writeByte(0)
       ..write(obj.type)
       ..writeByte(1)
@@ -41,7 +42,9 @@ class TaskAdapter extends TypeAdapter<Task> {
       ..writeByte(4)
       ..write(obj.variationBefore)
       ..writeByte(5)
-      ..write(obj.variationAfter);
+      ..write(obj.variationAfter)
+      ..writeByte(6)
+      ..write(obj.details);
   }
 
   @override

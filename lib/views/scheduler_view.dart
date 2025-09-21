@@ -6,7 +6,7 @@ import '../config/app_config.dart';
 import 'settings_view.dart';
 import 'scheduler/module_add_button.dart';
 import 'scheduler/module_task_list.dart';
-import 'scheduler/module_utils.dart';
+import 'scheduler/module_utils.dart' hide isSameDay;
 import '../services/task_storage.dart';
 
 class SchedulerView extends StatefulWidget {

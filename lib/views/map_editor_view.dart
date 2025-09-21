@@ -1,8 +1,12 @@
+// lib/views/map_editor_view.dart
+
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import '../config/app_config.dart';
-import '../config/config_provider.dart';
+import '../models/map_data.dart';
+import '../services/map_service.dart';
+import '../models/task.dart';
+import '../services/task_storage.dart';
 
 class MapEditorView extends StatefulWidget {
   const MapEditorView({super.key});
@@ -11,194 +15,237 @@ class MapEditorView extends StatefulWidget {
   State<MapEditorView> createState() => _MapEditorViewState();
 }
 
-class _MapEditorViewState extends State<MapEditorView>
-    with SingleTickerProviderStateMixin {
-  bool get isDesktop =>
-      Platform.isWindows || Platform.isLinux || Platform.isMacOS;
-
-  bool _loading = true;
-  late AnimationController _fadeController;
-  late Animation<double> _fadeAnimation;
-  final TransformationController _controller = TransformationController();
+class _MapEditorViewState extends State<MapEditorView> {
+  final TransformationController _transformationController =
+      TransformationController();
+  final MapService _mapService = MapService();
+  late final Future<MapData> _mapDataFuture;
+  OverlayEntry? _overlayEntry;
+  Offset? _selectedMapPoint;
 
   @override
   void initState() {
     super.initState();
-    _fadeController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1200),
-    );
-    _fadeAnimation = CurvedAnimation(
-      parent: _fadeController,
-      curve: Curves.easeIn,
-    );
-    _fadeController.forward();
-    Future.delayed(const Duration(seconds: 2), () {
-      setState(() {
-        _loading = false;
-      });
-    });
+    _mapDataFuture = _mapService.loadMap('mi_mapa');
   }
 
   @override
   void dispose() {
-    _fadeController.dispose();
+    _removeContextMenu();
+    _transformationController.dispose();
     super.dispose();
+  }
+
+  // --- TODAS LAS FUNCIONES AUXILIARES VAN AQUÍ DENTRO DE LA CLASE ---
+
+  Future<void> _scheduleTaskForPoint(
+    String action,
+    MapData mapData,
+    Size imageSize,
+  ) async {
+    if (_selectedMapPoint == null) return;
+    _removeContextMenu();
+
+    int? durationDays;
+    if (action == 'Plantar') {
+      durationDays = await _showDurationDialog();
+      if (durationDays == null) return;
+    }
+
+    final selectedDate = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime.now().subtract(const Duration(days: 30)),
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+    );
+    if (selectedDate == null) return;
+
+    final selectedTime = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+    );
+    if (selectedTime == null) return;
+
+    final finalDateTime = DateTime(
+      selectedDate.year,
+      selectedDate.month,
+      selectedDate.day,
+      selectedTime.hour,
+      selectedTime.minute,
+    );
+    final pixelX = _selectedMapPoint!.dx;
+    final pixelY = _selectedMapPoint!.dy;
+    final worldX = mapData.origin[0] + (pixelX * mapData.resolution);
+    final worldY =
+        mapData.origin[1] + ((imageSize.height - pixelY) * mapData.resolution);
+
+    final newTask = Task(
+      type: 'robot',
+      title:
+          '$action en (${worldX.toStringAsFixed(1)}, ${worldY.toStringAsFixed(1)})',
+      time: finalDateTime,
+      durationDays: durationDays,
+      details: {'world_x': worldX, 'world_y': worldY},
+    );
+
+    await TaskStorage.addTask(newTask);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Tarea "$action" programada con éxito.'),
+          backgroundColor: Colors.green.shade700,
+        ),
+      );
+    }
+  }
+
+  Future<int?> _showDurationDialog() async {
+    TextEditingController controller = TextEditingController();
+    return showDialog<int>(
+      context: context,
+      builder:
+          (context) => AlertDialog(
+            title: const Text('Duración del Cultivo'),
+            content: TextField(
+              controller: controller,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'Días para cosechar',
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Cancelar'),
+              ),
+              TextButton(
+                onPressed: () {
+                  final days = int.tryParse(controller.text);
+                  Navigator.of(context).pop(days);
+                },
+                child: const Text('Aceptar'),
+              ),
+            ],
+          ),
+    );
+  }
+
+  void _showContextMenu(
+    BuildContext context,
+    Offset tapPosition,
+    MapData mapData,
+    Size imageSize,
+  ) {
+    _removeContextMenu();
+    _selectedMapPoint = tapPosition;
+    _overlayEntry = OverlayEntry(
+      builder:
+          (context) => Positioned(
+            left: tapPosition.dx,
+            top: tapPosition.dy,
+            child: _buildContextMenu(mapData, imageSize),
+          ),
+    );
+    Overlay.of(context).insert(_overlayEntry!);
+  }
+
+  void _removeContextMenu() {
+    if (_overlayEntry != null) {
+      _overlayEntry!.remove();
+      _overlayEntry = null;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final config = ConfigProvider.of(context);
-    final fontScale = config.fontScale;
-
-    if (!isDesktop) {
-      return const Scaffold(
-        body: Center(
-          child: Text("El editor de mapas solo está disponible en escritorio."),
-        ),
-      );
-    }
-
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final backgroundImage =
-        isDark ? 'lib/assets/osc.jpeg' : 'lib/assets/fond.jpeg';
-
-    final screenWidth = MediaQuery.of(context).size.width;
-
     return Scaffold(
       backgroundColor: Colors.grey[900],
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(backgroundImage, fit: BoxFit.cover),
+      body: FutureBuilder<MapData>(
+        future: _mapDataFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting)
+            return _buildLoadingScreen();
+          if (snapshot.hasError)
+            return _buildErrorScreen(snapshot.error.toString());
+          if (snapshot.hasData) return _buildMapEditor(snapshot.data!);
+          return _buildErrorScreen("Ocurrió un error inesperado.");
+        },
+      ),
+    );
+  }
+
+  Widget _buildMapEditor(MapData mapData) {
+    Size? imageSize;
+    final image = Image.asset(mapData.imagePath);
+    image.image
+        .resolve(const ImageConfiguration())
+        .addListener(
+          ImageStreamListener((ImageInfo info, bool _) {
+            imageSize = Size(
+              info.image.width.toDouble(),
+              info.image.height.toDouble(),
+            );
+          }),
+        );
+
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: Image.asset(
+            Theme.of(context).brightness == Brightness.dark
+                ? 'lib/assets/osc.jpeg'
+                : 'lib/assets/fond.jpeg',
+            fit: BoxFit.cover,
           ),
-          if (_loading)
-            Center(
-              child: FadeTransition(
-                opacity: _fadeAnimation,
-                child: Card(
-                  elevation: 16,
-                  color: Colors.grey[850]?.withOpacity(0.92),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(32),
-                    side: BorderSide(
-                      color: Colors.greenAccent.shade200.withOpacity(0.7),
-                      width: 4,
-                    ),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(32.0),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SizedBox(
-                          width: 120,
-                          height: 120,
-                          child: CustomPaint(painter: SlamMapPainter()),
-                        ),
-                        const SizedBox(height: 24),
-                        Text(
-                          'Editor de Mapa',
-                          style: TextStyle(
-                            fontFamily: 'Century_Gothic',
-                            fontSize: 34,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.greenAccent.shade100,
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-                        CircularProgressIndicator(
-                          color: Colors.greenAccent.shade200,
-                          backgroundColor: Colors.grey[800],
-                          strokeWidth: 6,
-                        ),
-                        const SizedBox(height: 24),
-                        Text(
-                          'Cargando mapa SLAM...',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 20,
-                            fontFamily: 'Century_Gothic',
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.2,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+        ),
+        Row(
+          children: [
+            Container(
+              width: 240,
+              color: Colors.grey[850],
+              child: _buildSideMenu(),
             ),
-          if (!_loading)
-            Row(
-              children: [
-                Container(
-                  width: 240 * fontScale,
-                  color: Colors.grey[850],
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 32,
-                    horizontal: 16,
+            Expanded(
+              child: Column(
+                children: [
+                  Container(
+                    height: 60,
+                    color: Colors.grey[850],
+                    alignment: Alignment.centerLeft,
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: const Text(
+                      "Editor de Mapa Interactivo",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        "🛠️ Herramientas",
-                        style: TextStyle(color: Colors.white70, fontSize: 18),
-                      ),
-                      const SizedBox(height: 20),
-                      _menuButton("Mostrar Posición", Icons.location_searching),
-                      _menuButton("Zonas de Riego", Icons.spa),
-                      _menuButton("Explorar SLAM", Icons.radar),
-                      _menuButton("Guardar Mapa", Icons.save),
-                      const Spacer(),
-                      const Divider(color: Colors.white24),
-                      _menuButton(
-                        "Volver",
-                        Icons.arrow_back,
-                        onTap: () {
-                          Navigator.pop(context);
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-
-                // Contenido principal con barra superior
-                Expanded(
-                  child: Column(
-                    children: [
-                      // Barra superior
-                      Container(
-                        height: 60 * fontScale,
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        color: Colors.grey[850],
-                        alignment: Alignment.centerLeft,
-                        child: const Text(
-                          "Mapa SLAM",
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-
-                      // Mapa interactivo
-                      Expanded(
-                        child: InteractiveViewer(
-                          transformationController: _controller,
-                          maxScale: 10,
-                          minScale: 0.4,
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: _removeContextMenu,
+                      child: InteractiveViewer(
+                        transformationController: _transformationController,
+                        maxScale: 10,
+                        minScale: 0.4,
+                        child: GestureDetector(
+                          onTapDown: (details) {
+                            if (imageSize != null) {
+                              final scenePosition = _transformationController
+                                  .toScene(details.localPosition);
+                              _showContextMenu(
+                                context,
+                                scenePosition,
+                                mapData,
+                                imageSize!,
+                              );
+                            }
+                          },
                           child: Stack(
+                            alignment: Alignment.center,
                             children: [
-                              // Mapa
-                              Image.asset(
-                                'lib/assets/logo.png',
-                                fit: BoxFit.contain,
-                              ),
-
-                              // Posición del robot (simulada por ahora)
+                              image,
                               const Positioned(
                                 left: 300,
                                 top: 250,
@@ -212,11 +259,86 @@ class _MapEditorViewState extends State<MapEditorView>
                           ),
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildContextMenu(MapData mapData, Size imageSize) {
+    return Material(
+      color: Colors.transparent,
+      child: Card(
+        elevation: 8.0,
+        color: Colors.grey[900]?.withOpacity(0.9),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: Colors.greenAccent.withOpacity(0.5)),
+        ),
+        child: SizedBox(
+          width: 180,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _contextMenuItem(Icons.directions_run, 'Ir Ahora', () {
+                print("Ejecutando 'Ir Ahora'...");
+                _removeContextMenu();
+              }),
+              const Divider(height: 1, color: Colors.white24),
+              _contextMenuItem(Icons.water_drop, 'Programar Riego', () {
+                _scheduleTaskForPoint('Regar', mapData, imageSize);
+              }),
+              const Divider(height: 1, color: Colors.white24),
+              _contextMenuItem(Icons.grass, 'Programar Plantado', () {
+                _scheduleTaskForPoint('Plantar', mapData, imageSize);
+              }),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _contextMenuItem(IconData icon, String text, VoidCallback onTap) {
+    return ListTile(
+      leading: Icon(icon, color: Colors.greenAccent.shade100, size: 22),
+      title: Text(
+        text,
+        style: const TextStyle(color: Colors.white, fontSize: 15),
+      ),
+      onTap: onTap,
+      dense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 0),
+    );
+  }
+
+  Widget _buildSideMenu() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            "🛠️ Herramientas",
+            style: TextStyle(color: Colors.white70, fontSize: 18),
+          ),
+          const SizedBox(height: 20),
+          _menuButton("Mostrar Posición", Icons.location_searching),
+          _menuButton("Zonas de Riego", Icons.spa),
+          _menuButton("Explorar SLAM", Icons.radar),
+          _menuButton("Guardar Mapa", Icons.save),
+          const Spacer(),
+          const Divider(color: Colors.white24),
+          _menuButton(
+            "Volver",
+            Icons.arrow_back,
+            onTap: () => Navigator.pop(context),
+          ),
         ],
       ),
     );
@@ -234,60 +356,58 @@ class _MapEditorViewState extends State<MapEditorView>
           foregroundColor: Colors.white,
           minimumSize: const Size(double.infinity, 48),
           alignment: Alignment.centerLeft,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
       ),
     );
   }
-}
 
-class SlamMapPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final bgPaint = Paint()..color = Colors.grey[900]!;
-    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), bgPaint);
-
-    final gridPaint =
-        Paint()
-          ..color = Colors.greenAccent.shade100.withOpacity(0.3)
-          ..strokeWidth = 2;
-
-    // Dibuja líneas de cuadrícula
-    for (double i = 20; i < size.width; i += 20) {
-      canvas.drawLine(Offset(i, 0), Offset(i, size.height), gridPaint);
-      canvas.drawLine(Offset(0, i), Offset(size.width, i), gridPaint);
-    }
-
-    // Dibuja puntos SLAM
-    final pointPaint = Paint()..color = Colors.greenAccent.shade200;
-    final points = [
-      Offset(30, 30),
-      Offset(90, 40),
-      Offset(60, 80),
-      Offset(40, 100),
-      Offset(100, 100),
-      Offset(80, 60),
-    ];
-    for (final p in points) {
-      canvas.drawCircle(p, 6, pointPaint);
-    }
-
-    // Dibuja líneas entre puntos
-    final linePaint =
-        Paint()
-          ..color = Colors.greenAccent.shade400
-          ..strokeWidth = 3;
-    for (int i = 0; i < points.length - 1; i++) {
-      canvas.drawLine(points[i], points[i + 1], linePaint);
-    }
-
-    // Dibuja el robot
-    final robotPaint = Paint()..color = Colors.greenAccent.shade700;
-    canvas.drawCircle(points[2], 10, robotPaint);
-    final eyePaint = Paint()..color = Colors.white;
-    canvas.drawCircle(points[2] + Offset(-3, -3), 2, eyePaint);
-    canvas.drawCircle(points[2] + Offset(3, -3), 2, eyePaint);
+  Widget _buildLoadingScreen() {
+    return const Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CircularProgressIndicator(color: Colors.greenAccent),
+          SizedBox(height: 20),
+          Text(
+            "Cargando mapa interactivo...",
+            style: TextStyle(color: Colors.white, fontSize: 18),
+          ),
+        ],
+      ),
+    );
   }
 
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  Widget _buildErrorScreen(String error) {
+    return Center(
+      child: Card(
+        color: Colors.red[800],
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.error_outline, color: Colors.white, size: 48),
+              const SizedBox(height: 16),
+              const Text(
+                "Error al Cargar el Mapa",
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                error,
+                style: const TextStyle(color: Colors.white70),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

@@ -8,7 +8,6 @@ environment:
   sdk: ^3.7.0
 
 dependencies:
-
   flutter:
     sdk: flutter
   hive: ^2.2.3
@@ -35,8 +34,9 @@ dependencies:
   flutter_slidable: ^3.0.0
   badges: ^3.1.1
   flutter_animate: ^4.0.0
-  http: ^1.1.0  
+  http: ^1.1.0
   mqtt_client: ^10.11.1
+  yaml: ^3.1.2 # <-- 1. AÑADE ESTA LÍNEA (para poder leer el archivo .yaml)
 
 dev_dependencies:
   flutter_test:
@@ -47,12 +47,15 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  
   fonts:
     - family: Stardew_Valley
       fonts:
         - asset: lib/assets/fonts/Stardew_Valley.ttf
+        
   assets:
     - lib/assets/logo.png
     - lib/assets/imag.jpeg
     - lib/assets/fond.jpeg
     - lib/assets/osc.jpeg
+    - lib/assets/map/ # <-- 2. AÑADE ESTA LÍNEA (para que la app encuentre tu mapa)

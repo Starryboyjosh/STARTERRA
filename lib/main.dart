@@ -1,34 +1,46 @@
+// lib/main.dart
+
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:provider/provider.dart'; // <-- 1. AÑADIDO: Importamos el paquete provider
+import 'package:provider/provider.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'models/task.dart';
 import 'config/app_config.dart';
 import 'config/config_provider.dart';
 import 'app.dart';
 import 'services/notifications_service.dart';
-import 'services/mqtt_service.dart'; // <-- 2. AÑADIDO: Importamos nuestro nuevo servicio MQTT
+import 'services/mqtt_service.dart';
 import 'views/splash_loading_screen.dart';
 
-void main() async {
+Future<void> main() async {
+  // 1. Asegura que los bindings de Flutter estén listos.
   WidgetsFlutterBinding.ensureInitialized();
+
+  // 2. Inicializa el formato de fechas para español.
   await initializeDateFormatting('es_ES', null);
-  await Hive.initFlutter();
+
+  // 3. Inicializa la base de datos local Hive.
+  final appDocumentDir = await getApplicationDocumentsDirectory();
+  await Hive.initFlutter(appDocumentDir.path);
   Hive.registerAdapter(TaskAdapter());
   await Hive.openBox<Task>('tasksBox');
 
+  // 4. Configuración específica para plataformas de escritorio.
   if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
     await windowManager.ensureInitialized();
     windowManager.setTitle('STARTERRA');
   }
+
+  // 5. Inicializa el servicio de notificaciones (solo en plataformas móviles).
   if (!Platform.isWindows && !Platform.isLinux && !Platform.isMacOS) {
     await NotificationsService.initialize();
   }
 
-  // La parte de la pantalla de Splash se queda exactamente igual
+  // 6. Inicia la aplicación mostrando una pantalla de carga.
   runApp(
     MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -37,16 +49,10 @@ void main() async {
       themeMode: ThemeMode.system,
       home: SplashLoadingScreen(
         onInit: () async {
-          // <-- 3. MODIFICADO: Aquí es donde inyectamos el servicio
+          // 7. Inyecta los servicios y lanza la aplicación principal.
           runApp(
-            // MultiProvider nos permite añadir varios servicios fácilmente
             MultiProvider(
-              providers: [
-                // Proveedor para tu nuevo servicio MQTT
-                ChangeNotifierProvider(create: (_) => MqttService()),
-                // Podrías añadir más servicios aquí en el futuro
-              ],
-              // El hijo de MultiProvider es la misma estructura que ya tenías
+              providers: [ChangeNotifierProvider(create: (_) => MqttService())],
               child: ConfigProvider(config: AppConfig(), child: const MyApp()),
             ),
           );

@@ -1,0 +1,22 @@
+# Contenido para lib/assets/map/mi_mapa.yaml
+
+# El nombre del archivo de imagen que usa ROS.
+# Tu app lo convertirá a .png automáticamente.
+image: mi_mapa.pgm
+
+# La escala del mapa. 0.05 es un valor muy común y estándar
+# para mapas SLAM, donde cada píxel son 5 cm.
+resolution: 0.05
+
+# El origen del mapa. Como este mapa es más grande, ajustamos
+# el origen para que el centro del mapa esté cerca de la 
+# coordenada (0,0) del robot. Este es un ajuste típico.
+# Por ejemplo, si el mapa mide 384x384 píxeles:
+# (384px * 0.05 m/px) / 2 = 9.6 metros.
+# Un origen de [-10, -10] lo centrará bien.
+origin: [-10.0, -10.0, 0.0]
+
+# Umbrales estándar de ROS. No es necesario cambiarlos.
+occupied_thresh: 0.65
+free_thresh: 0.196
+negate: 0

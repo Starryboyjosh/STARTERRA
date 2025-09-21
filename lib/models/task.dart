@@ -1,6 +1,8 @@
+// lib/models/task.dart
+
 import 'package:hive/hive.dart';
 
-part 'task.g.dart'; // Necesario para que Hive genere el adaptador
+part 'task.g.dart';
 
 @HiveType(typeId: 0)
 class Task extends HiveObject {
@@ -11,7 +13,7 @@ class Task extends HiveObject {
   final String title;
 
   @HiveField(2)
-  final DateTime time;
+  final DateTime time; // 'time' es un mejor nombre que 'date' si incluye la hora
 
   @HiveField(3)
   final int? durationDays;
@@ -22,6 +24,9 @@ class Task extends HiveObject {
   @HiveField(5)
   final int? variationAfter;
 
+  @HiveField(6) // <-- CAMBIO IMPORTANTE: Campo añadido para las coordenadas
+  final Map<String, dynamic> details;
+
   Task({
     required this.type,
     required this.title,
@@ -29,11 +34,10 @@ class Task extends HiveObject {
     this.durationDays,
     this.variationBefore,
     this.variationAfter,
+    this.details = const {}, // Valor por defecto
   });
 
-  // Nuevo getter para saber si es tarea de robot
   bool get isRobotTask => type.toLowerCase() == 'robot';
-
-  // Nuevo getter para saber si es tarea de usuario
-  bool get isUserTask => type.toLowerCase() == 'usuario';
+  bool get isUserTask =>
+      type.toLowerCase() == 'usuario'; // Corregido a 'usuario'
 }
