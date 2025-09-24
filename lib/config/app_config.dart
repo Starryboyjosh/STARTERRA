@@ -10,9 +10,9 @@ class AppConfig extends ChangeNotifier {
   static const double maxFontScale = 1.5;
 
   AppConfig({
-    this.fontScale = 1.5,
+    this.fontScale = 0.9,
     this.accentColor = const Color(0xFF00FFB0),
-    this.textColor = Colors.white,
+    this.textColor = const Color.fromARGB(255, 0, 0, 0),
     this.darkMode = false,
   });
 
