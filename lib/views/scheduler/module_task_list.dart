@@ -17,7 +17,7 @@ class TaskList extends StatelessWidget {
     final robotTasks = tasksForDay.where((t) => t.isRobotTask).toList();
     final usuarioTasks = tasksForDay.where((t) => !t.isRobotTask).toList();
 
-    IconData _getIcon(Task t) {
+    IconData getIcon(Task t) {
       if (t.title.toLowerCase().contains('regar')) {
         return Icons.water_drop;
       } else if (t.title.toLowerCase().contains('sembrar')) {
@@ -52,7 +52,7 @@ class TaskList extends StatelessWidget {
           ),
         ...robotTasks.map(
           (t) => ListTile(
-            leading: Icon(_getIcon(t), color: config.accentColor),
+            leading: Icon(getIcon(t), color: config.accentColor),
             title: Text(t.title, style: TextStyle(color: config.textColor)),
             subtitle: Text(
               '${t.time.hour.toString().padLeft(2, '0')}:${t.time.minute.toString().padLeft(2, '0')}',
@@ -93,7 +93,7 @@ class TaskList extends StatelessWidget {
           ),
         ...usuarioTasks.map(
           (t) => ListTile(
-            leading: Icon(_getIcon(t), color: config.accentColor),
+            leading: Icon(getIcon(t), color: config.accentColor),
             title: Text(t.title, style: TextStyle(color: config.textColor)),
             subtitle: Text(
               '${t.time.hour.toString().padLeft(2, '0')}:${t.time.minute.toString().padLeft(2, '0')}',

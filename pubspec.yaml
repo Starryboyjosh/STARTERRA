@@ -19,7 +19,6 @@ dependencies:
   shared_preferences: ^2.1.1
   flutter_local_notifications: ^17.1.2
   timezone: ^0.9.0
-  flutter_native_timezone: ^2.0.0
   path_provider: ^2.1.1
   window_manager: ^0.3.7
   flutter_colorpicker: ^1.0.3
@@ -37,6 +36,8 @@ dependencies:
   flutter_animate: ^4.0.0
   http: ^1.1.0  
   mqtt_client: ^10.11.1
+  flutter_timezone: ^4.1.1
+  auto_size_text: ^3.0.0
 
 dev_dependencies:
   flutter_test:

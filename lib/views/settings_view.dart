@@ -90,7 +90,7 @@ class SettingsView extends StatelessWidget {
               trailing: Switch(
                 value: config.darkMode,
                 onChanged: (_) => config.toggleDarkMode(),
-                activeColor: config.accentColor,
+                activeThumbColor: config.accentColor,
               ),
             ),
             ListTile(

@@ -47,7 +47,6 @@ class MyApp extends StatelessWidget {
         ).copyWith(
           onPrimary: config.textColor,
           onSurface: config.textColor,
-          onBackground: config.textColor,
         ),
       ),
       home: const DesktopHomeView(),

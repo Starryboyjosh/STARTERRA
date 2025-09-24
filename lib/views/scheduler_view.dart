@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hive_flutter/hive_flutter.dart';
-import '../models/task.dart';
 import '../config/config_provider.dart';
-import '../config/app_config.dart';
 import 'settings_view.dart';
 import 'scheduler/module_add_button.dart';
 import 'scheduler/module_task_list.dart';

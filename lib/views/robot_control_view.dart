@@ -5,9 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart'; // <-- AÑADIDO: Para acceder al servicio
 import '../services/mqtt_service.dart'; // <-- AÑADIDO: Importamos el servicio
 import '../config/config_provider.dart';
-import 'control_loading_screen.dart';
 import '../config/app_config.dart';
-import 'settings_view.dart';
 
 // --- Pantalla de carga animada con control de videojuego ---
 // ESTA PARTE NO NECESITA CAMBIOS

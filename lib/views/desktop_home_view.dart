@@ -66,8 +66,8 @@ class _DesktopHomeViewState extends State<DesktopHomeView>
     final screenSize = MediaQuery.of(context).size;
     final fontScale = config.fontScale;
     config.setFontScale(fontScale);
-    final accentColor = config?.accentColor ?? Colors.tealAccent;
-    final textColor = config?.textColor ?? Colors.white;
+    final accentColor = config.accentColor ?? Colors.tealAccent;
+    final textColor = config.textColor ?? Colors.white;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final backgroundImage =
         isDark ? 'lib/assets/osc.jpeg' : 'lib/assets/fond.jpeg';

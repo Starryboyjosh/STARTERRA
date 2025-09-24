@@ -32,7 +32,7 @@ Future<void> showAddTaskDialog({
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     DropdownButtonFormField<String>(
-                      value: tipo,
+                      initialValue: tipo,
                       items:
                           tiposDisponibles
                               .map(

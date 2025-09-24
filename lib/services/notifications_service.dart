@@ -1,6 +1,7 @@
 import 'dart:io' show Platform;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter_native_timezone/flutter_native_timezone.dart';
+// ✅ CAMBIO 1: Se importa el nuevo paquete
+import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -14,7 +15,8 @@ class NotificationsService {
     String timeZoneName;
 
     if (Platform.isAndroid || Platform.isIOS) {
-      timeZoneName = await FlutterNativeTimezone.getLocalTimezone();
+      // ✅ CAMBIO 2: Se usa el método del nuevo paquete
+      timeZoneName = await FlutterTimezone.getLocalTimezone();
     } else {
       // Para Windows y otras plataformas sin soporte, usar UTC por defecto
       timeZoneName = 'UTC';
