@@ -14,7 +14,11 @@ class NotificationsService {
     String timeZoneName;
 
     if (Platform.isAndroid || Platform.isIOS) {
-      timeZoneName = await FlutterNativeTimezone.getLocalTimezone();
+      try {
+        timeZoneName = await FlutterNativeTimezone.getLocalTimezone();
+      } catch (e) {
+        timeZoneName = 'UTC';
+      }
     } else {
       // Para Windows y otras plataformas sin soporte, usar UTC por defecto
       timeZoneName = 'UTC';
@@ -24,6 +28,9 @@ class NotificationsService {
 
     const AndroidInitializationSettings initializationSettingsAndroid =
         AndroidInitializationSettings('@mipmap/ic_launcher');
+
+    // NOTA: Para iOS/macOS, el plugin actual NO requiere ya la configuración
+    // explícita de 'uiLocalNotificationDateInterpretation' aquí.
 
     final InitializationSettings initializationSettings =
         InitializationSettings(android: initializationSettingsAndroid);
@@ -41,6 +48,7 @@ class NotificationsService {
       id,
       title,
       body,
+      // Convierte el DateTime a un TZDateTime en la zona horaria local configurada
       tz.TZDateTime.from(scheduledDateTime, tz.local),
       const NotificationDetails(
         android: AndroidNotificationDetails(
@@ -50,10 +58,24 @@ class NotificationsService {
           importance: Importance.max,
           priority: Priority.high,
         ),
+        // Si necesitas configuración iOS/macOS, se haría aquí dentro de NotificationDetails
       ),
-      androidAllowWhileIdle: true,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
+
+      // PARÁMETROS REQUERIDOS PARA LA NUEVA API
+
+      // 1. androidScheduleMode (Nuevo parámetro obligatorio)
+      // Usamos exactAllowWhileIdle para alta precisión (el comportamiento de 'androidAllowWhileIdle: true' anterior)
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+
+      // 2. matchDateTimeComponents (Para notificaciones repetitivas. Usamos null para una sola vez)
+      matchDateTimeComponents: null,
+
+      // 3. payload (Parámetro opcional. Lo incluimos para un manejo de datos completo)
+      payload: 'item_id_$id',
+
+      // PARÁMETROS ELIMINADOS (que causaron tus errores):
+      // - uiLocalNotificationDateInterpretation: ...
+      // - scheduledNotificationDateTime: ...
     );
   }
 
