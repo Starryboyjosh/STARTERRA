@@ -33,6 +33,13 @@ Future<void> main() async {
     await Hive.openBox<Task>('tasksBox');
   } catch (e) {
     print('⚠️ Error al abrir tasksBox: $e');
+
+    // Cerrar la box si ya estaba abierta
+    if (Hive.isBoxOpen('tasksBox')) {
+      await Hive.box('tasksBox').close();
+    }
+
+    // Borrar y volver a crear la box
     await Hive.deleteBoxFromDisk('tasksBox');
     await Hive.openBox<Task>('tasksBox');
   }
