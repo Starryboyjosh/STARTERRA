@@ -27,7 +27,15 @@ Future<void> main() async {
   final appDocumentDir = await getApplicationDocumentsDirectory();
   await Hive.initFlutter(appDocumentDir.path);
   Hive.registerAdapter(TaskAdapter());
-  await Hive.openBox<Task>('tasksBox');
+
+  // 🔹 Abrir la box de manera segura (si falla, se borra y se recrea)
+  try {
+    await Hive.openBox<Task>('tasksBox');
+  } catch (e) {
+    print('⚠️ Error al abrir tasksBox: $e');
+    await Hive.deleteBoxFromDisk('tasksBox');
+    await Hive.openBox<Task>('tasksBox');
+  }
 
   // 4. Configuración específica para plataformas de escritorio.
   if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
