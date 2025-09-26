@@ -8,7 +8,7 @@ plugins {
 android {
     namespace = "com.example.starrterra"
     compileSdk = flutter.compileSdkVersion
-     ndkVersion = "29.0.10725595"
+     ndkVersion = "29.0.14033849"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
