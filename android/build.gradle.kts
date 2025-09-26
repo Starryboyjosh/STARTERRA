@@ -1,14 +1,14 @@
 // D:\Josue\Documents\STARTERRA\android\build.gradle.kts
 
 plugins {
-    // La versión de Android puede variar (ej: 8.1.0)
-    id("com.android.application") version "8.1.0" apply false 
+    // CORRECCIÓN CLAVE: Usar la versión 8.7.0 que el sistema ya tiene en el classpath
+    id("com.android.application") version "8.7.0" apply false 
     
-    // CORRECCIÓN CLAVE: Actualizar Kotlin a 1.9.23
+    // Versión de Kotlin que ya establecimos (1.9.23)
     id("org.jetbrains.kotlin.android") version "1.9.23" apply false 
     
-    // La versión de Android puede variar (ej: 8.1.0)
-    id("com.android.library") version "8.1.0" apply false 
+    // CORRECCIÓN CLAVE: Usar la versión 8.7.0
+    id("com.android.library") version "8.7.0" apply false 
 }
 
 allprojects {
