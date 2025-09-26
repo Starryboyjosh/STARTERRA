@@ -1,5 +1,6 @@
+// D:\Josue\Documents\STARTERRA\android\build.gradle.kts
+
 plugins {
-    // Versiones unificadas para evitar el conflicto de classpath
     id("com.android.application") version "8.7.0" apply false 
     id("org.jetbrains.kotlin.android") version "1.9.23" apply false 
     id("com.android.library") version "8.7.0" apply false 
@@ -28,19 +29,22 @@ tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
 
-// *** CÓDIGO AÑADIDO PARA FORZAR CONSISTENCIA JVM EN LIBRERÍAS ***
+// *** CORRECCIÓN DE SINTAXIS KTS PARA FORZAR JVM TARGET 17 ***
 subprojects {
     afterEvaluate {
-        if (it.plugins.hasPlugin("kotlin-android")) {
-            it.extensions.configure<org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension>("kotlin") {
+        // Usa `project` en lugar de `it` para referenciar el submódulo
+        if (project.plugins.hasPlugin("kotlin-android")) {
+            // Sintaxis correcta para configurar JVM Toolchain 17
+            project.extensions.configure<org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension>("kotlin") {
                 jvmToolchain(17) 
             }
         }
         
-        it.tasks.withType<JavaCompile>().configureEach {
+        project.tasks.withType<JavaCompile>().configureEach {
+            // Sintaxis correcta para configurar Source y Target Compatibility 17
             sourceCompatibility = JavaVersion.VERSION_17
             targetCompatibility = JavaVersion.VERSION_17
         }
     }
 }
-// ***************************************************************
+// ************************************************************
