@@ -1,3 +1,5 @@
+// D:\Josue\Documents\STARTERRA\android\app\build.gradle.kts
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -8,17 +10,19 @@ plugins {
 android {
     namespace = "com.example.starrterra"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = "29.0.14033849"
+    
+    // CORRECCIÓN NDK: Usar la versión instalada 29.0.14033849
+    ndkVersion = "29.0.14033849" 
 
     compileOptions {
-        // MODIFICACIÓN: CAMBIAR A JAVA 17
+        // CORRECCIÓN JVM TARGET: Forzar Java 17
         sourceCompatibility = JavaVersion.VERSION_17 
         targetCompatibility = JavaVersion.VERSION_17
         isCoreLibraryDesugaringEnabled = true
     }
 
     kotlinOptions {
-        // MODIFICACIÓN: CAMBIAR JVM TARGET A 17
+        // CORRECCIÓN JVM TARGET: Forzar Target 17
         jvmTarget = JavaVersion.VERSION_17.toString() 
     }
 
@@ -37,6 +41,7 @@ android {
     }
 }
 dependencies {
+    // CORRECCIÓN DESUGARING: Actualizar a 2.1.4
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
 
