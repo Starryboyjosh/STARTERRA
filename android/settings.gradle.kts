@@ -19,10 +19,11 @@ pluginManagement {
 plugins {
     id("dev.flutter.flutter-plugin-loader") version "1.0.0"
     
-    // CORRECCIÓN 1: Versión de Android Gradle Plugin (AGP) a 8.7.0
+    // CORRECCIÓN CLAVE: Definir explicitamente la versión 8.7.0 para los plugins de Android
     id("com.android.application") version "8.7.0" apply false
+    id("com.android.library") version "8.7.0" apply false // Añadimos la versión del plugin de librería
     
-    // CORRECCIÓN 2 CLAVE: Versión de Kotlin actualizada a 1.9.23 (para eliminar el conflicto)
+    // Versión de Kotlin ya corregida
     id("org.jetbrains.kotlin.android") version "1.9.23" apply false 
 }
 
