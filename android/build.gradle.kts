@@ -1,4 +1,4 @@
-// D:\Josue\Documents\STARTERRA\android\build.gradle.kts
+// D:\Josue\Documents\STARTERRA\android\build.gradle.kts (Versión Limpia)
 
 plugins {
     id("com.android.application") version "8.7.0" apply false 
@@ -29,20 +29,4 @@ tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
 
-// *** CÓDIGO FINAL Y ESTÁNDAR PARA FORZAR JAVA 17 GLOBALMENTE ***
-// Esto sobrescribe la configuración de Java 8 de la librería.
-subprojects {
-    // Configuración para el compilador de Java
-    project.tasks.withType<JavaCompile>().configureEach {
-        sourceCompatibility = JavaVersion.VERSION_17.toString()
-        targetCompatibility = JavaVersion.VERSION_17.toString()
-    }
-
-    // Configuración para el compilador de Kotlin
-    project.tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-        kotlinOptions {
-            jvmTarget = JavaVersion.VERSION_17.toString()
-        }
-    }
-}
-// *************************************************************
+// *** ¡NO DEBE HABER NINGÚN BLOQUE subprojects o allprojects EXTRA AQUÍ! ***
