@@ -39,7 +39,15 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+    
+    // *** CÓDIGO FINAL CLAVE: FORZAR TOOLCHAIN DE KOTLIN A JAVA 17 ***
+    // Esto resuelve el error Inconsistent JVM-target (1.8 y 21).
+    extensions.configure<org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension>("kotlin") {
+        jvmToolchain(17)
+    }
+    // ***************************************************************
 }
+
 dependencies {
     // CORRECCIÓN DESUGARING: Actualizar a 2.1.4
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
