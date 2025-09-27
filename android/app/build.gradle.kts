@@ -40,12 +40,12 @@ android {
         }
     }
     
-    // *** CÓDIGO FINAL CLAVE: FORZAR TOOLCHAIN DE KOTLIN A JAVA 17 ***
-    // Esto resuelve el error Inconsistent JVM-target (1.8 y 21).
-    extensions.configure<org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension>("kotlin") {
+    // *** CÓDIGO FINAL CLAVE CORREGIDO ***
+    // CORRECCIÓN: Usar el tipo de extensión correcto para proyectos Android
+    extensions.configure<org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension>("kotlin") { 
         jvmToolchain(17)
     }
-    // ***************************************************************
+    // **********************************
 }
 
 dependencies {
