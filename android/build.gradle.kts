@@ -11,6 +11,22 @@ allprojects {
         google()
         mavenCentral()
     }
+
+    // *** CÓDIGO FINAL DE JVM TARGET MOVIDO A allprojects ***
+    // Esto fuerza la consistencia de Java 17 antes de la evaluación, resolviendo el error.
+    
+    if (project.plugins.hasPlugin("kotlin-android")) {
+        project.extensions.configure<org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension>("kotlin") {
+            jvmToolchain(17) 
+        }
+    }
+    
+    project.tasks.withType<JavaCompile>().configureEach {
+        // La sintaxis corregida con .toString()
+        sourceCompatibility = JavaVersion.VERSION_17.toString()
+        targetCompatibility = JavaVersion.VERSION_17.toString()
+    }
+    // ******************************************************
 }
 
 val newBuildDir: Directory = rootProject.layout.buildDirectory.dir("../../build").get()
@@ -29,22 +45,5 @@ tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
 
-// *** CORRECCIÓN DE SINTAXIS KTS PARA FORZAR JVM TARGET 17 ***
-subprojects {
-    afterEvaluate {
-        // Usa `project` en lugar de `it` para referenciar el submódulo
-        if (project.plugins.hasPlugin("kotlin-android")) {
-            // Sintaxis correcta para configurar JVM Toolchain 17
-            project.extensions.configure<org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension>("kotlin") {
-                jvmToolchain(17) 
-            }
-        }
-        
-        project.tasks.withType<JavaCompile>().configureEach {
-            // Sintaxis correcta para configurar Source y Target Compatibility 17
-            sourceCompatibility = JavaVersion.VERSION_17.toString()
-            targetCompatibility = JavaVersion.VERSION_17.toString()
-        }
-    }
-}
-// ************************************************************
+// *** ¡ELIMINAR EL BLOQUE subprojects QUE ESTABA AQUÍ ABAJO! ***
+// (No debe haber más código aquí)
