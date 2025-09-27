@@ -42,8 +42,8 @@ subprojects {
         
         project.tasks.withType<JavaCompile>().configureEach {
             // Sintaxis correcta para configurar Source y Target Compatibility 17
-            sourceCompatibility = JavaVersion.VERSION_17
-            targetCompatibility = JavaVersion.VERSION_17
+            sourceCompatibility = JavaVersion.VERSION_17.toString()
+            targetCompatibility = JavaVersion.VERSION_17.toString()
         }
     }
 }
