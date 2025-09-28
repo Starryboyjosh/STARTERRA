@@ -11,7 +11,6 @@ import 'models/task.dart';
 import 'config/app_config.dart';
 import 'config/config_provider.dart';
 import 'app.dart';
-import 'services/notifications_service.dart';
 import 'services/mqtt_service.dart';
 import 'views/splash_loading_screen.dart';
 
@@ -44,10 +43,6 @@ Future<void> main() async {
   if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
     await windowManager.ensureInitialized();
     windowManager.setTitle('STARTERRA');
-  }
-
-  if (!Platform.isWindows && !Platform.isLinux && !Platform.isMacOS) {
-    await NotificationsService.initialize();
   }
 
   runApp(
