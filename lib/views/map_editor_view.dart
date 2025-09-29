@@ -1,7 +1,4 @@
 // lib/views/map_editor_view.dart
-
-import 'dart:io';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../models/map_data.dart';
 import '../services/map_service.dart';
@@ -51,21 +48,21 @@ class _MapEditorViewState extends State<MapEditorView> {
       durationDays = await _showDurationDialog();
       if (durationDays == null) return;
     }
-
+    if (!mounted) return;
     final selectedDate = await showDatePicker(
       context: context,
       initialDate: DateTime.now(),
       firstDate: DateTime.now().subtract(const Duration(days: 30)),
       lastDate: DateTime.now().add(const Duration(days: 365)),
     );
+    if (!mounted) return;
     if (selectedDate == null) return;
-
     final selectedTime = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.now(),
     );
     if (selectedTime == null) return;
-
+    if (!mounted) return;
     final finalDateTime = DateTime(
       selectedDate.year,
       selectedDate.month,
@@ -163,10 +160,12 @@ class _MapEditorViewState extends State<MapEditorView> {
       body: FutureBuilder<MapData>(
         future: _mapDataFuture,
         builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting)
+          if (snapshot.connectionState == ConnectionState.waiting) {
             return _buildLoadingScreen();
-          if (snapshot.hasError)
+          }
+          if (snapshot.hasError) {
             return _buildErrorScreen(snapshot.error.toString());
+          }
           if (snapshot.hasData) return _buildMapEditor(snapshot.data!);
           return _buildErrorScreen("Ocurrió un error inesperado.");
         },
@@ -275,10 +274,10 @@ class _MapEditorViewState extends State<MapEditorView> {
       color: Colors.transparent,
       child: Card(
         elevation: 8.0,
-        color: Colors.grey[900]?.withOpacity(0.9),
+        color: Colors.grey[900]?.withValues(alpha: 0.9),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: Colors.greenAccent.withOpacity(0.5)),
+          side: BorderSide(color: Colors.greenAccent.withValues(alpha: 0.5)),
         ),
         child: SizedBox(
           width: 180,
@@ -286,7 +285,7 @@ class _MapEditorViewState extends State<MapEditorView> {
             mainAxisSize: MainAxisSize.min,
             children: [
               _contextMenuItem(Icons.directions_run, 'Ir Ahora', () {
-                print("Ejecutando 'Ir Ahora'...");
+                debugPrint("Ejecutando 'Ir Ahora'...");
                 _removeContextMenu();
               }),
               const Divider(height: 1, color: Colors.white24),

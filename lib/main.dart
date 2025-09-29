@@ -29,7 +29,7 @@ Future<void> main() async {
   try {
     await Hive.openBox<Task>('tasksBox');
   } catch (e) {
-    print('⚠ Error al abrir tasksBox: $e');
+    debugPrint('⚠ Error al abrir tasksBox: $e');
 
     if (Hive.isBoxOpen('tasksBox')) {
       await Hive.box('tasksBox').close();
@@ -37,7 +37,7 @@ Future<void> main() async {
 
     await Hive.deleteBoxFromDisk('tasksBox');
     await Hive.openBox<Task>('tasksBox');
-    print('✅ tasksBox fue reseteada.');
+    debugPrint('✅ tasksBox fue reseteada.');
   }
 
   if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {

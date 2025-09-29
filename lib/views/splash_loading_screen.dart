@@ -50,7 +50,7 @@ class _SplashLoadingScreenState extends State<SplashLoadingScreen>
         fit: StackFit.expand,
         children: [
           Image.asset(backgroundImage, fit: BoxFit.cover),
-          Container(color: Colors.teal.shade900.withOpacity(0.7)),
+          Container(color: Colors.teal.shade900.withValues(alpha: 0.7)),
           Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,

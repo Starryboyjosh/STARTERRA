@@ -5,11 +5,12 @@ class ConfigProvider extends InheritedNotifier<AppConfig> {
   const ConfigProvider({
     super.key,
     required AppConfig config,
-    required Widget child,
-  }) : super(notifier: config, child: child);
+    required super.child, // Changed to super.child
+  }) : super(notifier: config);
 
   static AppConfig of(BuildContext context) {
-    final provider = context.dependOnInheritedWidgetOfExactType<ConfigProvider>();
+    final provider =
+        context.dependOnInheritedWidgetOfExactType<ConfigProvider>();
     return provider!.notifier!;
   }
 

@@ -27,7 +27,8 @@ class SettingsView extends StatelessWidget {
                 pickerColor: tempColor,
                 onColorChanged: (color) => tempColor = color,
                 enableAlpha: false,
-                showLabel: true,
+                labelTypes:
+                    const [], // Replaced showLabel with empty labelTypes
               ),
             ),
             actions: [

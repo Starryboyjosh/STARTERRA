@@ -51,7 +51,7 @@ class _ControlLoadingScreenState extends State<ControlLoadingScreen>
         fit: StackFit.expand,
         children: [
           Image.asset(backgroundImage, fit: BoxFit.cover),
-          Container(color: Colors.teal.shade900.withOpacity(0.7)),
+          Container(color: Colors.teal.shade900.withValues(alpha: 0.7)),
           Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -109,7 +109,7 @@ class GamepadPainter extends CustomPainter {
     final bodyPaint = Paint()..color = Colors.grey.shade800;
     final accentPaint = Paint()..color = Colors.greenAccent;
     final buttonPaint = Paint()..color = Colors.white;
-    final shadowPaint = Paint()..color = Colors.black.withOpacity(0.3);
+    final shadowPaint = Paint()..color = Colors.black.withValues(alpha: 0.3);
 
     // Sombra
     canvas.drawOval(

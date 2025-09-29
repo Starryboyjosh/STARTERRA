@@ -44,11 +44,7 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(
           seedColor: config.accentColor,
           brightness: config.darkMode ? Brightness.dark : Brightness.light,
-        ).copyWith(
-          onPrimary: config.textColor,
-          onSurface: config.textColor,
-          onBackground: config.textColor,
-        ),
+        ).copyWith(onPrimary: config.textColor, onSurface: config.textColor),
       ),
       home: const DesktopHomeView(),
     );

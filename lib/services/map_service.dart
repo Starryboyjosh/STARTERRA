@@ -3,6 +3,7 @@
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:yaml/yaml.dart';
 import '../models/map_data.dart';
+import 'package:flutter/foundation.dart';
 
 class MapService {
   Future<MapData> loadMap(String mapName) async {
@@ -10,10 +11,10 @@ class MapService {
     final yamlPath = 'lib/assets/map/$mapName.yaml';
 
     try {
-      print("Intentando cargar YAML desde: $yamlPath");
+      debugPrint("Intentando cargar YAML desde: $yamlPath");
       final yamlString = await rootBundle.loadString(yamlPath);
 
-      print("YAML cargado exitosamente. Procesando...");
+      debugPrint("YAML cargado exitosamente. Procesando...");
       final doc = loadYaml(yamlString);
 
       final resolution = doc['resolution'] as double;
@@ -22,10 +23,10 @@ class MapService {
       final imageName = doc['image'].replaceAll('.pgm', '.png');
       final imagePath = 'lib/assets/map/$imageName';
 
-      print("Ruta de imagen construida: $imagePath");
+      debugPrint("Ruta de imagen construida: $imagePath");
       // Pequeña verificación para asegurarnos que la imagen también existe
       await rootBundle.load(imagePath);
-      print("Verificación de imagen exitosa.");
+      debugPrint("Verificación de imagen exitosa.");
 
       return MapData(
         imagePath: imagePath,
@@ -34,10 +35,10 @@ class MapService {
       );
     } catch (e) {
       // Este bloque ahora nos dará un error mucho más específico
-      print("--- ERROR DETALLADO EN MAPSERVICE ---");
-      print("Ocurrió una excepción: ${e.runtimeType}");
-      print("Mensaje: $e");
-      print("-------------------------------------");
+      debugPrint("--- ERROR DETALLADO EN MAPSERVICE ---");
+      debugPrint("Ocurrió una excepción: ${e.runtimeType}");
+      debugPrint("Mensaje: $e");
+      debugPrint("-------------------------------------");
       throw Exception(
         'Error al procesar el mapa. Revisa la Consola de Depuración para ver los detalles técnicos.',
       );

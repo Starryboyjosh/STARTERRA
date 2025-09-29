@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import '../config/app_config.dart';
 import '../config/config_provider.dart';
 import 'scheduler_view.dart';
 import 'robot_control_view.dart';
@@ -47,7 +46,7 @@ class _DesktopHomeViewState extends State<DesktopHomeView>
     try {
       if (Platform.isWindows) {
         await Process.run('start', ['cmd.exe', '/k'], runInShell: true);
-        print('CMD abierto');
+        debugPrint('CMD abierto');
       } else if (Platform.isLinux || Platform.isMacOS) {
         await Process.start(
           'x-terminal-emulator',
@@ -66,8 +65,8 @@ class _DesktopHomeViewState extends State<DesktopHomeView>
     final screenSize = MediaQuery.of(context).size;
     final fontScale = config.fontScale;
     config.setFontScale(fontScale);
-    final accentColor = config?.accentColor ?? Colors.tealAccent;
-    final textColor = config?.textColor ?? Colors.white;
+    final accentColor = config.accentColor;
+    final textColor = config.textColor;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final backgroundImage =
         isDark ? 'lib/assets/osc.jpeg' : 'lib/assets/fond.jpeg';
@@ -77,7 +76,7 @@ class _DesktopHomeViewState extends State<DesktopHomeView>
         fit: StackFit.expand,
         children: [
           Image.asset(backgroundImage, fit: BoxFit.cover),
-          Container(color: Colors.black.withOpacity(0.5)),
+          Container(color: Colors.black.withValues(alpha: 0.5)),
           FadeTransition(
             opacity: _fadeAnimation,
             child: Center(
@@ -112,11 +111,11 @@ class _DesktopHomeViewState extends State<DesktopHomeView>
                                 fontFamily: 'Century_Gothic',
                                 fontSize: 120 * fontScale,
                                 fontWeight: FontWeight.bold,
-                                color: accentColor.withOpacity(0.97),
+                                color: accentColor.withValues(alpha: 0.97),
                                 shadows: [
                                   Shadow(
                                     blurRadius: 18,
-                                    color: Colors.black.withOpacity(0.6),
+                                    color: Colors.black.withValues(alpha: 0.6),
                                     offset: const Offset(3, 6),
                                   ),
                                 ],
@@ -336,11 +335,11 @@ class _AnimatedOptionCardState extends State<AnimatedOptionCard>
               height: widget.height,
               child: Card(
                 elevation: 12,
-                color: Colors.teal.shade900.withOpacity(0.85),
+                color: Colors.teal.shade900.withValues(alpha: 0.85),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(32),
                   side: BorderSide(
-                    color: Colors.teal.shade700.withOpacity(0.5),
+                    color: Colors.teal.shade700.withValues(alpha: 0.5),
                     width: 2,
                   ),
                 ),
@@ -368,7 +367,7 @@ class _AnimatedOptionCardState extends State<AnimatedOptionCard>
                             shadows: [
                               Shadow(
                                 blurRadius: 8,
-                                color: Colors.black.withOpacity(0.7),
+                                color: Colors.black.withValues(alpha: 0.7),
                                 offset: const Offset(2, 4),
                               ),
                             ],

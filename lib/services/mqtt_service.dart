@@ -61,17 +61,17 @@ class MqttService with ChangeNotifier {
     _client.connectionMessage = connMessage;
 
     try {
-      print('MQTT: Conectando al broker en $_serverIp...');
+      debugPrint('MQTT: Conectando al broker en $_serverIp...');
       await _client.connect();
     } catch (e) {
-      print('MQTT Exception: $e');
+      debugPrint('MQTT Exception: $e');
       disconnect();
     }
   }
 
   void _onConnected() {
     connectionState.value = MqttConnectionState.connected;
-    print('MQTT: ¡Conectado!');
+    debugPrint('MQTT: ¡Conectado!');
 
     _client.subscribe(_topicTaskFeedback, MqttQos.atLeastOnce);
 
@@ -85,7 +85,7 @@ class MqttService with ChangeNotifier {
   }
 
   void _handleMessage(String topic, String payload) {
-    print('MQTT: Mensaje recibido en $topic: $payload');
+    debugPrint('MQTT: Mensaje recibido en $topic: $payload');
     final data = json.decode(payload);
 
     if (topic == _topicTaskFeedback) {
@@ -97,22 +97,22 @@ class MqttService with ChangeNotifier {
 
   void _onDisconnected() {
     connectionState.value = MqttConnectionState.disconnected;
-    print('MQTT: Desconectado');
+    debugPrint('MQTT: Desconectado');
   }
 
   void _onSubscribed(String topic) {
-    print('MQTT: Suscrito al tópico: $topic');
+    debugPrint('MQTT: Suscrito al tópico: $topic');
   }
 
   void _publishMessage(String topic, Map<String, dynamic> message) {
     if (connectionState.value != MqttConnectionState.connected) {
-      print("MQTT Error: No se puede publicar, cliente desconectado.");
+      debugPrint("MQTT Error: No se puede publicar, cliente desconectado.");
       return;
     }
     final builder = MqttClientPayloadBuilder();
     builder.addString(json.encode(message));
     _client.publishMessage(topic, MqttQos.atLeastOnce, builder.payload!);
-    print('MQTT: Publicado en $topic: ${json.encode(message)}');
+    debugPrint('MQTT: Publicado en $topic: ${json.encode(message)}');
   }
 
   // --- Funciones públicas para ser llamadas desde la UI ---

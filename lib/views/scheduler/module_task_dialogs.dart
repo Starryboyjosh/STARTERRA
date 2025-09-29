@@ -23,6 +23,13 @@ Future<void> showAddTaskDialog({
     builder: (context) {
       return StatefulBuilder(
         builder: (context, setState) {
+          void showErrorSnackBar(String message) {
+            if (!context.mounted) return;
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(message)));
+          }
+
           return AlertDialog(
             title: const Text('Agregar tarea'),
             content: Form(
@@ -55,8 +62,6 @@ Future<void> showAddTaskDialog({
                       decoration: const InputDecoration(
                         labelText: 'Tipo de tarea',
                       ),
-                      // Deshabilita la opción de escribir o agregar nuevas opciones
-                      // (DropdownButtonFormField ya lo hace por defecto)
                     ),
                     const SizedBox(height: 12),
                     if (tipo == 'Regar' || tipo == 'Recordatorio')
@@ -114,7 +119,8 @@ Future<void> showAddTaskDialog({
                               context: context,
                               initialTime: hora,
                             );
-                            if (picked != null) {
+                            // Check if context is still mounted before using it
+                            if (picked != null && context.mounted) {
                               setState(() {
                                 hora = picked;
                               });
@@ -147,21 +153,13 @@ Future<void> showAddTaskDialog({
                   );
 
                   if (fecha.isBefore(DateTime.now())) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('La hora no puede ser pasada'),
-                      ),
-                    );
+                    showErrorSnackBar('La hora no puede ser pasada');
                     return;
                   }
 
                   // Validación extra: solo permitir tipos válidos
                   if (!tiposDisponibles.contains(tipo)) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Tipo de tarea no permitido'),
-                      ),
-                    );
+                    showErrorSnackBar('Tipo de tarea no permitido');
                     return;
                   }
 
@@ -190,8 +188,12 @@ Future<void> showAddTaskDialog({
                   }
 
                   await TaskStorage.addTask(newTask);
-                  onTaskAdded();
-                  Navigator.pop(context);
+
+                  // Check if context is still mounted before calling callback and closing
+                  if (context.mounted) {
+                    onTaskAdded();
+                    Navigator.pop(context);
+                  }
                 },
                 child: const Text('Agregar'),
               ),

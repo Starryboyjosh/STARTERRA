@@ -2,7 +2,6 @@
 
 import 'package:hive_flutter/hive_flutter.dart';
 import '../models/task.dart';
-import 'package:flutter/foundation.dart';
 
 // --- FUNCIÓN AUXILIAR AÑADIDA ---
 // Compara dos fechas ignorando la hora.

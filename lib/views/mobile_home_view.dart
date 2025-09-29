@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../config/app_config.dart';
 import 'scheduler_view.dart';
 import 'robot_control_view.dart';
 import '../config/config_provider.dart';

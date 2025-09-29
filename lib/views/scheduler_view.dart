@@ -1,12 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:hive_flutter/hive_flutter.dart';
-import '../models/task.dart';
 import '../config/config_provider.dart';
-import '../config/app_config.dart';
 import 'settings_view.dart';
 import 'scheduler/module_add_button.dart';
 import 'scheduler/module_task_list.dart';
-import 'scheduler/module_utils.dart' hide isSameDay;
 import '../services/task_storage.dart';
 
 class SchedulerView extends StatefulWidget {
@@ -50,7 +46,6 @@ class _SchedulerViewState extends State<SchedulerView>
   }
 
   List<DateTime> _daysInMonth(DateTime month) {
-    final firstDay = DateTime(month.year, month.month, 1);
     final lastDay = DateTime(month.year, month.month + 1, 0);
     return List.generate(
       lastDay.day,
@@ -97,7 +92,7 @@ class _SchedulerViewState extends State<SchedulerView>
                 : 'lib/assets/fond.jpeg',
             fit: BoxFit.cover,
           ),
-          Container(color: Colors.black.withOpacity(0.5)),
+          Container(color: Colors.black.withValues(alpha: 0.5)),
           if (_loading)
             Center(
               child: FadeTransition(
@@ -107,11 +102,11 @@ class _SchedulerViewState extends State<SchedulerView>
                   children: [
                     Card(
                       elevation: 16,
-                      color: Colors.teal.shade900.withOpacity(0.85),
+                      color: Colors.teal.shade900.withValues(alpha: 0.85),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(32),
                         side: BorderSide(
-                          color: config.accentColor.withOpacity(0.7),
+                          color: config.accentColor.withValues(alpha: 0.7),
                           width: 4,
                         ),
                       ),
@@ -177,7 +172,7 @@ class _SchedulerViewState extends State<SchedulerView>
                           shadows: [
                             Shadow(
                               blurRadius: 10,
-                              color: Colors.black.withOpacity(0.6),
+                              color: Colors.black.withValues(alpha: 0.6),
                               offset: const Offset(2, 4),
                             ),
                           ],
@@ -221,10 +216,9 @@ class _SchedulerViewState extends State<SchedulerView>
                       ),
                       SizedBox(height: 8 * fontScale),
                       Card(
-                        color: Colors.black.withOpacity(0.7),
+                        color: Colors.black.withValues(alpha: 0.7),
                         shape: RoundedRectangleBorder(
-                          borderRadius:
-                              calendarBorderRadius ?? BorderRadius.circular(24),
+                          borderRadius: calendarBorderRadius,
                         ),
                         elevation: 8,
                         child: Padding(
@@ -316,7 +310,7 @@ class _SchedulerViewState extends State<SchedulerView>
                                                     ),
                                                 decoration: BoxDecoration(
                                                   color: Colors.black
-                                                      .withOpacity(0.5),
+                                                      .withValues(alpha: 0.5),
                                                   borderRadius:
                                                       BorderRadius.circular(8),
                                                 ),
@@ -383,7 +377,9 @@ class _SchedulerViewState extends State<SchedulerView>
                                                       isSelected
                                                           ? config.accentColor
                                                           : Colors.black
-                                                              .withOpacity(0.3),
+                                                              .withValues(
+                                                                alpha: 0.3,
+                                                              ),
                                                   borderRadius:
                                                       BorderRadius.circular(8),
                                                   border:
