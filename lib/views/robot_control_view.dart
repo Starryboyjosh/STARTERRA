@@ -21,10 +21,20 @@ class _ManualControlViewState extends State<ManualControlView>
   late MqttService mqttService;
 
   String _movimiento = 'Quieto';
-  String _terrainMode = 'soft';
+  String _terrainMode = 'arena';
   bool _taladroActivo = false;
   bool _compartimentoAbierto = false;
   final FocusNode _focusNode = FocusNode();
+
+  // Movement state management
+  bool _isMoving = false;
+  String _currentDirection = '';
+  final Map<String, bool> _movementStates = {
+    'Avanzando': false,
+    'Retrocediendo': false,
+    'Izquierda': false,
+    'Derecha': false,
+  };
 
   bool get _isDesktop =>
       defaultTargetPlatform == TargetPlatform.macOS ||
@@ -32,30 +42,32 @@ class _ManualControlViewState extends State<ManualControlView>
       defaultTargetPlatform == TargetPlatform.windows;
 
   Offset _joystickOffset = Offset.zero;
+  bool _joystickLocked = false;
   static const double _joystickRadius = 140;
   static const double _knobRadius = 50;
 
+  // Updated terrain modes
   final Map<String, Map<String, dynamic>> _terrainModes = {
-    'soft': {
+    'arena': {
       'maxSpeed': 400,
-      'color': Colors.green,
-      'icon': Icons.terrain,
-      'label': 'SOFT',
-      'description': 'Suave y preciso',
+      'color': Colors.yellow,
+      'icon': Icons.beach_access,
+      'label': 'ARENA',
+      'description': 'Superficie suave y movediza',
     },
-    'rough': {
+    'grava': {
       'maxSpeed': 600,
-      'color': Colors.orange,
-      'icon': Icons.landscape,
-      'label': 'ROUGH',
-      'description': 'Potencia balanceada',
+      'color': Colors.grey,
+      'icon': Icons.grain,
+      'label': 'GRAVA',
+      'description': 'Terreno irregular y pedregoso',
     },
-    'ultra': {
-      'maxSpeed': 800,
-      'color': Colors.red,
-      'icon': Icons.bolt,
-      'label': 'ULTRA',
-      'description': 'Máxima potencia',
+    'barro': {
+      'maxSpeed': 500,
+      'color': Colors.brown,
+      'icon': Icons.water_drop,
+      'label': 'BARRO',
+      'description': 'Superficie resbaladiza y húmeda',
     },
   };
 
@@ -92,47 +104,42 @@ class _ManualControlViewState extends State<ManualControlView>
   void dispose() {
     _fadeController.dispose();
     _focusNode.dispose();
-    mqttService.sendVelocityCommand(0.0, 0.0);
+    _sendStopCommand(); // Send one final stop command
     super.dispose();
   }
 
   void _handleKey(KeyEvent event) {
     if (!_isDesktop) return;
-    String newMov = _movimiento;
 
     if (event is KeyDownEvent) {
       switch (event.logicalKey.keyLabel.toLowerCase()) {
         case 'w':
-          newMov = 'Avanzando';
+          _startMovement('Avanzando', 1.0, 0.0);
           break;
         case 'a':
-          newMov = 'Izquierda';
+          _startMovement('Izquierda', 0.0, 1.0);
           break;
         case 's':
-          newMov = 'Retrocediendo';
+          _startMovement('Retrocediendo', -1.0, 0.0);
           break;
         case 'd':
-          newMov = 'Derecha';
+          _startMovement('Derecha', 0.0, -1.0);
           break;
         case '1':
-          _setTerrainMode('soft');
+          _setTerrainMode('arena');
           return;
         case '2':
-          _setTerrainMode('rough');
+          _setTerrainMode('grava');
           return;
         case '3':
-          _setTerrainMode('ultra');
+          _setTerrainMode('barro');
           return;
       }
     } else if (event is KeyUpEvent) {
       final key = event.logicalKey.keyLabel.toLowerCase();
       if (['w', 'a', 's', 'd'].contains(key)) {
-        newMov = 'Quieto';
+        _stopMovement();
       }
-    }
-
-    if (newMov != _movimiento) {
-      _setMovimiento(newMov);
     }
   }
 
@@ -141,10 +148,11 @@ class _ManualControlViewState extends State<ManualControlView>
       setState(() => _terrainMode = mode);
       mqttService.sendTerrainMode(mode);
       debugPrint('Terrain mode changed to: $mode');
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Modo: ${_terrainModes[mode]!['label']} - ${_terrainModes[mode]!['description']}',
+            'Modo ${_terrainModes[mode]!['label']} seleccionado',
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
           backgroundColor: _terrainModes[mode]!['color'],
@@ -154,63 +162,176 @@ class _ManualControlViewState extends State<ManualControlView>
     }
   }
 
-  void _setMovimiento(String mov) {
-    setState(() => _movimiento = mov);
+  // Unified movement control methods
+  void _startMovement(String direction, double linear, double angular) {
+    if (_currentDirection == direction && _isMoving) return;
+
+    _stopMovement(); // Stop any current movement first
+
+    setState(() {
+      _isMoving = true;
+      _currentDirection = direction;
+      _movimiento = direction;
+      _movementStates[direction] = true;
+    });
+
+    mqttService.sendVelocityCommand(linear, angular);
+    debugPrint('Starting movement: $direction (L:$linear, A:$angular)');
+  }
+
+  void _stopMovement() {
+    if (!_isMoving) return;
+
+    setState(() {
+      _isMoving = false;
+      _movimiento = 'Quieto';
+      _movementStates.forEach((key, value) {
+        _movementStates[key] = false;
+      });
+    });
+
+    _sendStopCommand();
+  }
+
+  void _sendStopCommand() {
+    mqttService.sendVelocityCommand(0.0, 0.0);
+    debugPrint('Stopping movement');
+  }
+
+  // Toggle movement for button double-tap
+  void _toggleMovement(String movement) {
+    if (_movementStates[movement]!) {
+      // If already active, stop movement
+      _stopMovement();
+    } else {
+      // Start new movement
+      double linear = 0.0;
+      double angular = 0.0;
+
+      switch (movement) {
+        case 'Avanzando':
+          linear = 1.0;
+          break;
+        case 'Retrocediendo':
+          linear = -1.0;
+          break;
+        case 'Izquierda':
+          angular = 1.0;
+          break;
+        case 'Derecha':
+          angular = -1.0;
+          break;
+      }
+
+      _startMovement(movement, linear, angular);
+    }
+  }
+
+  // Single tap movement for buttons
+  void _tapMovement(String movement) {
     double linear = 0.0;
     double angular = 0.0;
 
-    switch (mov.toLowerCase()) {
-      case 'avanzando':
+    switch (movement) {
+      case 'Avanzando':
         linear = 1.0;
         break;
-      case 'retrocediendo':
+      case 'Retrocediendo':
         linear = -1.0;
         break;
-      case 'izquierda':
-        angular = 1.0; // Corrected: Positive angular for left turn
+      case 'Izquierda':
+        angular = 1.0;
         break;
-      case 'derecha':
-        angular = -1.0; // Corrected: Negative angular for right turn
+      case 'Derecha':
+        angular = -1.0;
         break;
-      default:
-        linear = 0.0;
-        angular = 0.0;
+      case 'Quieto':
+        _stopMovement();
+        return;
     }
-    mqttService.sendVelocityCommand(linear, angular);
-    debugPrint('Movement: $mov (L:$linear, A:$angular)');
+
+    _startMovement(movement, linear, angular);
   }
 
   void _toggleTaladro() {
     setState(() => _taladroActivo = !_taladroActivo);
     mqttService.sendExecuteCommand('toggle_drill');
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          _taladroActivo ? 'Taladro activado' : 'Taladro desactivado',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        backgroundColor: _taladroActivo ? Colors.green : Colors.grey,
+        duration: const Duration(seconds: 1),
+      ),
+    );
   }
 
   void _abrirCompartimento() {
     setState(() => _compartimentoAbierto = true);
     mqttService.sendExecuteCommand('open_compartment');
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Compartimento abierto',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        backgroundColor: Colors.blue,
+        duration: Duration(seconds: 1),
+      ),
+    );
   }
 
   void _cerrarCompartimento() {
     setState(() => _compartimentoAbierto = false);
     mqttService.sendExecuteCommand('close_compartment');
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Compartimento cerrado',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        backgroundColor: Colors.blue,
+        duration: Duration(seconds: 1),
+      ),
+    );
   }
 
-  void _onJoystickChanged(Offset offset) {
-    setState(() => _joystickOffset = offset);
+  void _onJoystickStart(Offset localPosition) {
+    setState(() {
+      _joystickLocked = true;
+    });
+    _onJoystickChanged(localPosition);
+  }
+
+  void _onJoystickChanged(Offset localPosition) {
+    if (!_joystickLocked) return;
+
+    final local = localPosition - Offset(_joystickRadius, _joystickRadius);
+    final distance = local.distance;
+    final maxDistance = _joystickRadius - _knobRadius;
+
+    Offset clamped = local;
+    if (distance > maxDistance) {
+      clamped = Offset.fromDirection(local.direction, maxDistance);
+    }
+
+    setState(() => _joystickOffset = clamped);
 
     const deadband = 15.0;
-    if (offset.distance < deadband) {
-      _setMovimientoVelocity(0.0, 0.0);
+    if (clamped.distance < deadband) {
+      _stopMovement();
       return;
     }
 
-    final maxDistance = _joystickRadius - _knobRadius;
-    // Invert X for intuitive angular control
-    final normalizedX = offset.dx / maxDistance;
-    // Invert Y for intuitive linear control
-    final normalizedY = -offset.dy / maxDistance;
+    final normalizedX = clamped.dx / maxDistance;
+    final normalizedY = -clamped.dy / maxDistance;
 
-    final magnitude = offset.distance / maxDistance;
+    final magnitude = clamped.distance / maxDistance;
     double linear = normalizedY;
     double angular = normalizedX;
 
@@ -219,10 +340,10 @@ class _ManualControlViewState extends State<ManualControlView>
       angular /= magnitude;
     }
 
-    _setMovimientoVelocity(linear, angular);
-  }
+    // Send joystick movement directly
+    mqttService.sendVelocityCommand(linear, angular);
 
-  void _setMovimientoVelocity(double linear, double angular) {
+    // Update UI state
     String mov;
     if (linear.abs() < 0.1 && angular.abs() < 0.1) {
       mov = 'Quieto';
@@ -241,35 +362,85 @@ class _ManualControlViewState extends State<ManualControlView>
     if (mounted) {
       setState(() => _movimiento = mov);
     }
-    mqttService.sendVelocityCommand(linear, angular);
   }
 
   void _onJoystickEnd() {
-    setState(() => _joystickOffset = Offset.zero);
-    _setMovimientoVelocity(0.0, 0.0);
+    setState(() {
+      _joystickOffset = Offset.zero;
+      _joystickLocked = false;
+    });
+    _stopMovement();
   }
 
+  // Updated control button with both tap and double-tap
   Widget _controlButton(IconData icon, String label, AppConfig config) {
-    final isActive = _movimiento == label;
-    return ElevatedButton(
-      onPressed: () => _setMovimiento(label),
-      style: ElevatedButton.styleFrom(
-        backgroundColor:
-            isActive ? config.accentColor : Colors.black.withValues(alpha: 0.7),
-        foregroundColor: config.textColor,
-        minimumSize: Size(120 * config.fontScale, 120 * config.fontScale),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(28),
-          side:
+    final isActive = _movementStates[label] ?? false;
+
+    return GestureDetector(
+      onDoubleTap: () => _toggleMovement(label),
+      onTap: () => _tapMovement(label),
+      child: Container(
+        decoration: BoxDecoration(
+          color:
               isActive
-                  ? BorderSide(color: config.textColor, width: 3)
-                  : BorderSide.none,
+                  ? config.accentColor.withValues(alpha: 0.9)
+                  : Colors.black.withValues(alpha: 0.4),
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(
+            color:
+                isActive
+                    ? config.textColor.withValues(alpha: 0.8)
+                    : Colors.transparent,
+            width: 3,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color:
+                  isActive
+                      ? config.accentColor.withValues(alpha: 0.5)
+                      : Colors.black.withValues(alpha: 0.3),
+              blurRadius: isActive ? 15 : 10,
+              offset: const Offset(2, 4),
+            ),
+          ],
         ),
-        elevation: isActive ? 15 : 10,
+        child: Container(
+          width: 120 * config.fontScale,
+          height: 120 * config.fontScale,
+          padding: EdgeInsets.all(8 * config.fontScale),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 54 * config.fontScale,
+                color:
+                    isActive
+                        ? config.textColor
+                        : config.textColor.withValues(alpha: 0.7),
+              ),
+              SizedBox(height: 4 * config.fontScale),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12 * config.fontScale,
+                  color:
+                      isActive
+                          ? config.textColor
+                          : config.textColor.withValues(alpha: 0.7),
+                  fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
       ),
-      child: Icon(icon, size: 54 * config.fontScale, color: config.textColor),
     );
   }
+
+  // Keep all your existing UI builder methods (_buildTerrainModeSelector, _buildJoystick, etc.)
+  // They remain exactly the same as in the previous version...
 
   Widget _buildTerrainModeSelector(AppConfig config) {
     return Container(
@@ -295,7 +466,7 @@ class _ManualControlViewState extends State<ManualControlView>
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
-                Icons.settings_suggest,
+                Icons.terrain,
                 color: config.textColor,
                 size: 24 * config.fontScale,
               ),
@@ -320,64 +491,40 @@ class _ManualControlViewState extends State<ManualControlView>
                   final modeConfig = entry.value;
                   final isActive = _terrainMode == mode;
 
-                  return Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 4 * config.fontScale,
-                      ),
-                      child: ElevatedButton(
-                        onPressed: () => _setTerrainMode(mode),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor:
-                              isActive
-                                  ? modeConfig['color']
-                                  : Colors.grey.shade800,
-                          foregroundColor: Colors.white,
-                          padding: EdgeInsets.symmetric(
-                            vertical: 16 * config.fontScale,
+                  return ChoiceChip(
+                    label: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(modeConfig['icon'], size: 20 * config.fontScale),
+                        SizedBox(width: 6 * config.fontScale),
+                        Text(
+                          modeConfig['label'],
+                          style: TextStyle(
+                            fontSize: 14 * config.fontScale,
+                            fontWeight: FontWeight.bold,
                           ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            side:
-                                isActive
-                                    ? const BorderSide(
-                                      color: Colors.white,
-                                      width: 3,
-                                    )
-                                    : BorderSide.none,
-                          ),
-                          elevation: isActive ? 12 : 4,
                         ),
-                        child: Column(
-                          children: [
-                            Icon(
-                              modeConfig['icon'],
-                              size: 36 * config.fontScale,
-                              color: Colors.white,
-                            ),
-                            SizedBox(height: 8 * config.fontScale),
-                            Text(
-                              modeConfig['label'],
-                              style: TextStyle(
-                                fontSize: 16 * config.fontScale,
-                                fontWeight:
-                                    isActive
-                                        ? FontWeight.bold
-                                        : FontWeight.normal,
-                              ),
-                            ),
-                            SizedBox(height: 4 * config.fontScale),
-                            Text(
-                              '${modeConfig['maxSpeed']}',
-                              style: TextStyle(
-                                fontSize: 12 * config.fontScale,
-                                color: Colors.white.withValues(alpha: 0.8),
-                              ),
-                            ),
-                          ],
-                        ),
+                      ],
+                    ),
+                    selected: isActive,
+                    onSelected: (selected) => _setTerrainMode(mode),
+                    backgroundColor: Colors.grey.withValues(alpha: 0.3),
+                    selectedColor: modeConfig['color'].withValues(alpha: 0.8),
+                    labelStyle: TextStyle(
+                      color: isActive ? Colors.white : config.textColor,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                      side: BorderSide(
+                        color:
+                            isActive
+                                ? modeConfig['color']
+                                : Colors.grey.withValues(alpha: 0.5),
+                        width: 2,
                       ),
                     ),
+                    elevation: 4,
+                    pressElevation: 8,
                   );
                 }).toList(),
           ),
@@ -385,7 +532,9 @@ class _ManualControlViewState extends State<ManualControlView>
           Container(
             padding: EdgeInsets.all(8 * config.fontScale),
             decoration: BoxDecoration(
-              color: _terrainModes[_terrainMode]!['color'].withOpacity(0.2),
+              color: _terrainModes[_terrainMode]!['color'].withValues(
+                alpha: 0.2,
+              ),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
@@ -405,18 +554,16 @@ class _ManualControlViewState extends State<ManualControlView>
 
   Widget _buildJoystick(AppConfig config) {
     return GestureDetector(
+      onPanStart: (details) {
+        final localPosition = details.localPosition;
+        _onJoystickStart(localPosition);
+      },
       onPanUpdate: (details) {
-        final local =
-            details.localPosition - Offset(_joystickRadius, _joystickRadius);
-        final distance = local.distance;
-        final maxDistance = _joystickRadius - _knobRadius;
-        Offset clamped = local;
-        if (distance > maxDistance) {
-          clamped = Offset.fromDirection(local.direction, maxDistance);
-        }
-        _onJoystickChanged(clamped);
+        final localPosition = details.localPosition;
+        _onJoystickChanged(localPosition);
       },
       onPanEnd: (_) => _onJoystickEnd(),
+      onPanCancel: _onJoystickEnd,
       child: SizedBox(
         width: _joystickRadius * 2,
         height: _joystickRadius * 2,
@@ -444,7 +591,13 @@ class _ManualControlViewState extends State<ManualControlView>
                     spreadRadius: 4,
                   ),
                 ],
-                border: Border.all(color: config.accentColor, width: 4),
+                border: Border.all(
+                  color:
+                      _joystickLocked
+                          ? Colors.white.withValues(alpha: 0.8)
+                          : config.accentColor,
+                  width: _joystickLocked ? 5 : 4,
+                ),
               ),
               child: Stack(
                 children: [
@@ -452,7 +605,7 @@ class _ManualControlViewState extends State<ManualControlView>
                     alignment: Alignment.topCenter,
                     child: Icon(
                       Icons.arrow_upward,
-                      color: config.textColor,
+                      color: config.textColor.withValues(alpha: 0.8),
                       size: 60 * config.fontScale,
                     ),
                   ),
@@ -460,7 +613,7 @@ class _ManualControlViewState extends State<ManualControlView>
                     alignment: Alignment.bottomCenter,
                     child: Icon(
                       Icons.arrow_downward,
-                      color: config.textColor,
+                      color: config.textColor.withValues(alpha: 0.8),
                       size: 60 * config.fontScale,
                     ),
                   ),
@@ -468,7 +621,7 @@ class _ManualControlViewState extends State<ManualControlView>
                     alignment: Alignment.centerLeft,
                     child: Icon(
                       Icons.arrow_back,
-                      color: config.textColor,
+                      color: config.textColor.withValues(alpha: 0.8),
                       size: 60 * config.fontScale,
                     ),
                   ),
@@ -476,13 +629,14 @@ class _ManualControlViewState extends State<ManualControlView>
                     alignment: Alignment.centerRight,
                     child: Icon(
                       Icons.arrow_forward,
-                      color: config.textColor,
+                      color: config.textColor.withValues(alpha: 0.8),
                       size: 60 * config.fontScale,
                     ),
                   ),
                 ],
               ),
             ),
+
             Positioned(
               left: _joystickRadius + _joystickOffset.dx - _knobRadius,
               top: _joystickRadius + _joystickOffset.dy - _knobRadius,
@@ -492,7 +646,12 @@ class _ManualControlViewState extends State<ManualControlView>
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: LinearGradient(
-                    colors: [Colors.white, config.accentColor],
+                    colors: [
+                      Colors.white.withValues(alpha: 0.9),
+                      _joystickLocked
+                          ? Colors.orange.withValues(alpha: 0.8)
+                          : config.accentColor.withValues(alpha: 0.8),
+                    ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -503,8 +662,19 @@ class _ManualControlViewState extends State<ManualControlView>
                       offset: const Offset(2, 4),
                     ),
                   ],
-                  border: Border.all(color: Colors.white, width: 3),
+                  border: Border.all(
+                    color: _joystickLocked ? Colors.orange : Colors.white,
+                    width: _joystickLocked ? 4 : 3,
+                  ),
                 ),
+                child:
+                    _joystickLocked
+                        ? Icon(
+                          Icons.lock,
+                          color: Colors.white.withValues(alpha: 0.9),
+                          size: 24 * config.fontScale,
+                        )
+                        : null,
               ),
             ),
           ],
@@ -538,7 +708,10 @@ class _ManualControlViewState extends State<ManualControlView>
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 ElevatedButton.icon(
-                  onPressed: () => Navigator.pop(context),
+                  onPressed: () {
+                    _stopMovement(); // Stop movement before navigating back
+                    Navigator.pop(context);
+                  },
                   icon: const Icon(Icons.arrow_back),
                   label: const Text('Menú Principal'),
                   style: ElevatedButton.styleFrom(
@@ -654,7 +827,42 @@ class _ManualControlViewState extends State<ManualControlView>
                                   config,
                                 ),
                                 SizedBox(width: 8 * fontScale),
-                                _controlButton(Icons.stop, 'Quieto', config),
+                                GestureDetector(
+                                  onTap: _stopMovement,
+                                  child: Container(
+                                    width: 120 * config.fontScale,
+                                    height: 120 * config.fontScale,
+                                    decoration: BoxDecoration(
+                                      color: Colors.black.withValues(
+                                        alpha: 0.3,
+                                      ),
+                                      borderRadius: BorderRadius.circular(28),
+                                    ),
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.stop,
+                                          size: 54 * config.fontScale,
+                                          color: textColor.withValues(
+                                            alpha: 0.5,
+                                          ),
+                                        ),
+                                        SizedBox(height: 4 * config.fontScale),
+                                        Text(
+                                          'Quieto',
+                                          style: TextStyle(
+                                            fontSize: 12 * config.fontScale,
+                                            color: textColor.withValues(
+                                              alpha: 0.5,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
                                 SizedBox(width: 8 * fontScale),
                                 _controlButton(
                                   Icons.arrow_forward,
@@ -672,6 +880,15 @@ class _ManualControlViewState extends State<ManualControlView>
                           ],
                         ),
                       ),
+                      SizedBox(height: 12 * fontScale),
+                      Text(
+                        'Toque: movimiento • Doble toque: alternar',
+                        style: TextStyle(
+                          fontSize: 12 * fontScale,
+                          color: textColor.withValues(alpha: 0.7),
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -686,6 +903,23 @@ class _ManualControlViewState extends State<ManualControlView>
                           fontSize: 22 * fontScale,
                           fontWeight: FontWeight.bold,
                           color: textColor,
+                        ),
+                      ),
+                      SizedBox(height: 8 * fontScale),
+                      Text(
+                        _joystickLocked
+                            ? 'Joystick bloqueado'
+                            : 'Toque para bloquear',
+                        style: TextStyle(
+                          fontSize: 14 * fontScale,
+                          color:
+                              _joystickLocked
+                                  ? Colors.orange
+                                  : textColor.withValues(alpha: 0.7),
+                          fontWeight:
+                              _joystickLocked
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
                         ),
                       ),
                       SizedBox(height: 12 * fontScale),
@@ -711,7 +945,9 @@ class _ManualControlViewState extends State<ManualControlView>
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor:
-                        _taladroActivo ? Colors.red.shade700 : accent,
+                        _taladroActivo
+                            ? Colors.red.withValues(alpha: 0.9)
+                            : accent.withValues(alpha: 0.9),
                     foregroundColor: textColor,
                     minimumSize: Size(140 * fontScale, 44 * fontScale),
                     shape: RoundedRectangleBorder(
@@ -740,7 +976,10 @@ class _ManualControlViewState extends State<ManualControlView>
                     style: TextStyle(fontSize: 18 * fontScale),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: accent,
+                    backgroundColor:
+                        _compartimentoAbierto
+                            ? Colors.blue.withValues(alpha: 0.9)
+                            : accent.withValues(alpha: 0.9),
                     foregroundColor: textColor,
                     minimumSize: Size(140 * fontScale, 44 * fontScale),
                     shape: RoundedRectangleBorder(
@@ -779,7 +1018,7 @@ class _ManualControlViewState extends State<ManualControlView>
   }
 }
 
-// Keep your existing ControlLoadingScreen class
+// Keep your existing ControlLoadingScreen class unchanged
 class ControlLoadingScreen extends StatefulWidget {
   final VoidCallback onFinish;
   const ControlLoadingScreen({super.key, required this.onFinish});

@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
         android:label="starrterra"
-        android:name="${applicationName}" android:icon="@mipmap/ic_launcher">
+        android:name="${applicationName}" android:icon="@mipmap/launcher_icon">
         
         <activity
             android:name="com.starrterra.starrterra.MainActivity" android:exported="true"
