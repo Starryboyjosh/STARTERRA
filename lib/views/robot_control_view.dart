@@ -97,7 +97,7 @@ class GamepadPainter extends CustomPainter {
     final bodyPaint = Paint()..color = Colors.grey.shade800;
     final accentPaint = Paint()..color = Colors.greenAccent;
     final buttonPaint = Paint()..color = Colors.white;
-    final shadowPaint = Paint()..color = Colors.black.withOpacity(0.3);
+    final shadowPaint = Paint()..color = Colors.black.withValues(alpha: 0.3);
     canvas.drawOval(
         Rect.fromCenter(
             center: Offset(size.width / 2, size.height * 0.85),
@@ -255,14 +255,15 @@ class _ManualControlViewState extends State<ManualControlView>
       if (_movimiento != 'Quieto') newMov = 'Quieto';
     } else {
       final angle = offset.direction;
-      if (angle >= -pi / 4 && angle < pi / 4)
+      if (angle >= -pi / 4 && angle < pi / 4) {
         newMov = 'Derecha';
-      else if (angle >= pi / 4 && angle < 3 * pi / 4)
+      } else if (angle >= pi / 4 && angle < 3 * pi / 4) {
         newMov = 'Retrocediendo';
-      else if (angle >= -3 * pi / 4 && angle < -pi / 4)
+      } else if (angle >= -3 * pi / 4 && angle < -pi / 4) {
         newMov = 'Avanzando';
-      else
+      } else {
         newMov = 'Izquierda';
+      }
     }
 
     if (newMov != _movimiento) {
@@ -313,7 +314,7 @@ class _ManualControlViewState extends State<ManualControlView>
       child: ElevatedButton(
         onPressed: () {}, // Listener handles the logic, so this can be empty
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.black.withOpacity(0.7),
+          backgroundColor: Colors.black.withValues(alpha: 0.7),
           foregroundColor: config.textColor,
           minimumSize: Size(120 * config.fontScale, 120 * config.fontScale),
           textStyle: TextStyle(
@@ -354,13 +355,13 @@ class _ManualControlViewState extends State<ManualControlView>
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: RadialGradient(colors: [
-                  config.accentColor.withOpacity(0.7),
-                  Colors.teal.shade700.withOpacity(0.7),
-                  Colors.black.withOpacity(0.7)
+                  config.accentColor.withValues(alpha: 0.7),
+                  Colors.teal.shade700.withValues(alpha: 0.7),
+                  Colors.black.withValues(alpha: 0.7)
                 ], center: Alignment.center, radius: 0.95),
                 boxShadow: [
                   BoxShadow(
-                      color: Colors.black.withOpacity(0.3),
+                      color: Colors.black.withValues(alpha: 0.3),
                       blurRadius: 24,
                       spreadRadius: 4)
                 ],
@@ -405,7 +406,7 @@ class _ManualControlViewState extends State<ManualControlView>
                       end: Alignment.bottomRight),
                   boxShadow: [
                     BoxShadow(
-                        color: Colors.teal.shade900.withOpacity(0.5),
+                        color: Colors.teal.shade900.withValues(alpha: 0.5),
                         blurRadius: 12,
                         offset: const Offset(2, 4))
                   ],
@@ -474,7 +475,7 @@ class _ManualControlViewState extends State<ManualControlView>
                     shadows: [
                       Shadow(
                           blurRadius: 12,
-                          color: Colors.black.withOpacity(0.7),
+                          color: Colors.black.withValues(alpha: 0.7),
                           offset: const Offset(2, 4))
                     ])),
 
@@ -516,7 +517,7 @@ class _ManualControlViewState extends State<ManualControlView>
                   valueListenable: robotService.lastTaskFeedback,
                   builder: (context, feedback, child) => Text(feedback,
                       style: TextStyle(
-                          color: textColor.withOpacity(0.8),
+                          color: textColor.withValues(alpha: 0.8),
                           fontStyle: FontStyle.italic,
                           fontSize: 16 * fontScale)),
                 ),
@@ -548,11 +549,11 @@ class _ManualControlViewState extends State<ManualControlView>
                       ),
                       Container(
                         decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.4),
+                          color: Colors.black.withValues(alpha: 0.4),
                           borderRadius: BorderRadius.circular(24),
                           boxShadow: [
                             BoxShadow(
-                                color: accent.withOpacity(0.2),
+                                color: accent.withValues(alpha: 0.2),
                                 blurRadius: 12,
                                 spreadRadius: 2)
                           ],
@@ -579,7 +580,7 @@ class _ManualControlViewState extends State<ManualControlView>
                                   },
                                   style: ElevatedButton.styleFrom(
                                       backgroundColor:
-                                          Colors.black.withOpacity(0.7),
+                                          Colors.black.withValues(alpha: 0.7),
                                       foregroundColor: config.textColor,
                                       minimumSize: Size(120 * config.fontScale,
                                           120 * config.fontScale),
@@ -618,11 +619,11 @@ class _ManualControlViewState extends State<ManualControlView>
                       SizedBox(height: 12 * fontScale),
                       Container(
                         decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.3),
+                          color: Colors.black.withValues(alpha: 0.3),
                           borderRadius: BorderRadius.circular(24),
                           boxShadow: [
                             BoxShadow(
-                                color: accent.withOpacity(0.15),
+                                color: accent.withValues(alpha: 0.15),
                                 blurRadius: 8,
                                 spreadRadius: 1)
                           ],
@@ -745,7 +746,7 @@ class _ManualControlViewState extends State<ManualControlView>
         fit: StackFit.expand,
         children: [
           Image.asset(backgroundImage, fit: BoxFit.cover),
-          Container(color: Colors.black.withOpacity(0.5)),
+          Container(color: Colors.black.withValues(alpha: 0.5)),
           _isDesktop
               ? Focus(
                   focusNode: _focusNode,
