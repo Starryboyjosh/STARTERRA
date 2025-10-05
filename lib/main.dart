@@ -11,39 +11,38 @@ import 'models/task.dart';
 import 'config/app_config.dart';
 import 'config/config_provider.dart';
 import 'app.dart';
-import 'services/mqtt_service.dart';
 import 'views/splash_loading_screen.dart';
+
+// <-- STEP 1: Import the new service -->
+import 'services/http_robot_service.dart';
+
+// <-- This import is no longer needed -->
+// import 'services/mqtt_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
   await initializeDateFormatting('es_ES', null);
 
-  // 📌 Usa ApplicationSupportDirectory (más seguro que Documents)
+  // --- This Hive and Window Manager setup is perfect, no changes needed ---
   final appSupportDir = await getApplicationSupportDirectory();
   await Hive.initFlutter(appSupportDir.path);
-
   Hive.registerAdapter(TaskAdapter());
-
-  // 🔹 Manejo seguro de tasksBox
   try {
     await Hive.openBox<Task>('tasksBox');
   } catch (e) {
     debugPrint('⚠ Error al abrir tasksBox: $e');
-
     if (Hive.isBoxOpen('tasksBox')) {
       await Hive.box('tasksBox').close();
     }
-
     await Hive.deleteBoxFromDisk('tasksBox');
     await Hive.openBox<Task>('tasksBox');
     debugPrint('✅ tasksBox fue reseteada.');
   }
-
   if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
     await windowManager.ensureInitialized();
     windowManager.setTitle('STARTERRA');
   }
+  // --- End of unchanged setup code ---
 
   runApp(
     MaterialApp(
@@ -53,9 +52,16 @@ Future<void> main() async {
       themeMode: ThemeMode.system,
       home: SplashLoadingScreen(
         onInit: () async {
+          // This second runApp launches your main application after the splash screen
           runApp(
             MultiProvider(
-              providers: [ChangeNotifierProvider(create: (_) => MqttService())],
+              providers: [
+                // <-- STEP 2: Replace the old MqttService provider... -->
+                // ChangeNotifierProvider(create: (_) => MqttService()),
+
+                // <-- ...with the new HttpRobotService provider. -->
+                Provider<HttpRobotService>(create: (_) => HttpRobotService()),
+              ],
               child: ConfigProvider(config: AppConfig(), child: const MyApp()),
             ),
           );
