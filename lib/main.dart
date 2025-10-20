@@ -1,4 +1,3 @@
-// lib/main.dart
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -6,24 +5,17 @@ import 'package:provider/provider.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:path_provider/path_provider.dart';
-
 import 'models/task.dart';
 import 'config/app_config.dart';
 import 'config/config_provider.dart';
 import 'app.dart';
 import 'views/splash_loading_screen.dart';
-
-// <-- STEP 1: Import the new service -->
-import 'services/http_robot_service.dart';
-
-// <-- This import is no longer needed -->
-// import 'services/mqtt_service.dart';
+import 'services/mqtt_robot_service.dart'; // CORRECT IMPORT
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('es_ES', null);
 
-  // --- This Hive and Window Manager setup is perfect, no changes needed ---
   final appSupportDir = await getApplicationSupportDirectory();
   await Hive.initFlutter(appSupportDir.path);
   Hive.registerAdapter(TaskAdapter());
@@ -42,7 +34,6 @@ Future<void> main() async {
     await windowManager.ensureInitialized();
     windowManager.setTitle('STARTERRA');
   }
-  // --- End of unchanged setup code ---
 
   runApp(
     MaterialApp(
@@ -52,15 +43,10 @@ Future<void> main() async {
       themeMode: ThemeMode.system,
       home: SplashLoadingScreen(
         onInit: () async {
-          // This second runApp launches your main application after the splash screen
           runApp(
             MultiProvider(
               providers: [
-                // <-- STEP 2: Replace the old MqttService provider... -->
-                // ChangeNotifierProvider(create: (_) => MqttService()),
-
-                // <-- ...with the new HttpRobotService provider. -->
-                Provider<HttpRobotService>(create: (_) => HttpRobotService()),
+                ChangeNotifierProvider(create: (_) => MQTTRobotService()),
               ],
               child: ConfigProvider(config: AppConfig(), child: const MyApp()),
             ),

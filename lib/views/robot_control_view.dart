@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import '../services/http_robot_service.dart'; // UPDATED: Using the new HTTP service
+import '../services/mqtt_robot_service.dart'; // UPDATED: Using the new MQTT service
 import '../config/config_provider.dart';
 import '../config/app_config.dart';
 
@@ -162,8 +162,8 @@ class _ManualControlViewState extends State<ManualControlView>
   late AnimationController _fadeController;
   late Animation<double> _fadeAnimation;
 
-  // UPDATED: Using HttpRobotService
-  late HttpRobotService robotService;
+  // UPDATED: Using MQTTRobotService instead of HttpRobotService
+  late MQTTRobotService robotService;
 
   String _movimiento = 'Quieto';
   bool _compartimentoAbierto = false; // State for the storage button
@@ -183,8 +183,8 @@ class _ManualControlViewState extends State<ManualControlView>
   @override
   void initState() {
     super.initState();
-    // UPDATED: Get the new service from Provider
-    robotService = Provider.of<HttpRobotService>(context, listen: false);
+    // UPDATED: Get the MQTT service from Provider
+    robotService = Provider.of<MQTTRobotService>(context, listen: false);
 
     _fadeController = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 800));
@@ -207,13 +207,13 @@ class _ManualControlViewState extends State<ManualControlView>
   @override
   void dispose() {
     // Safety feature: send an emergency stop when the user leaves the screen.
-    robotService.sendCommand('motors:e_stop:0');
+    robotService.emergencyStop();
     _fadeController.dispose();
     _focusNode.dispose();
     super.dispose();
   }
 
-  // --- UPDATED: All control functions now use HttpRobotService and new commands ---
+  // --- UPDATED: All control functions now use MQTTRobotService ---
 
   void _handleKey(KeyEvent event) {
     if (!_isDesktop) return;
@@ -241,7 +241,7 @@ class _ManualControlViewState extends State<ManualControlView>
     } else if (event is KeyUpEvent) {
       final key = event.logicalKey.keyLabel.toLowerCase();
       if (['w', 'a', 's', 'd'].contains(key)) {
-        robotService.sendCommand('motors:set_target:stop');
+        robotService.stop();
         setState(() => _movimiento = 'Quieto');
       }
     }
@@ -267,24 +267,22 @@ class _ManualControlViewState extends State<ManualControlView>
     }
 
     if (newMov != _movimiento) {
-      String command;
       switch (newMov) {
         case 'Avanzando':
-          command = 'forward';
+          robotService.moveForward();
           break;
         case 'Retrocediendo':
-          command = 'backward';
+          robotService.moveBackward();
           break;
         case 'Izquierda':
-          command = 'left';
+          robotService.moveLeft();
           break;
         case 'Derecha':
-          command = 'right';
+          robotService.moveRight();
           break;
         default:
-          command = 'stop';
+          robotService.stop();
       }
-      robotService.sendCommand('motors:set_target:$command');
       setState(() => _movimiento = newMov);
     }
   }
@@ -292,23 +290,36 @@ class _ManualControlViewState extends State<ManualControlView>
   void _onJoystickEnd() {
     setState(() => _joystickOffset = Offset.zero);
     if (_movimiento != 'Quieto') {
-      robotService.sendCommand('motors:set_target:stop');
+      robotService.stop();
       setState(() => _movimiento = 'Quieto');
     }
   }
 
   // --- WIDGETS ---
 
-  // UPDATED: This button now uses a Listener for press-and-hold functionality
+  // UPDATED: This button now uses the MQTT service convenience methods
   Widget _controlButton(
       IconData icon, String label, String command, AppConfig config) {
     return Listener(
       onPointerDown: (_) {
-        robotService.sendCommand('motors:set_target:$command');
+        switch (command) {
+          case 'forward':
+            robotService.moveForward();
+            break;
+          case 'backward':
+            robotService.moveBackward();
+            break;
+          case 'left':
+            robotService.moveLeft();
+            break;
+          case 'right':
+            robotService.moveRight();
+            break;
+        }
         setState(() => _movimiento = label);
       },
       onPointerUp: (_) {
-        robotService.sendCommand('motors:set_target:stop');
+        robotService.stop();
         setState(() => _movimiento = 'Quieto');
       },
       child: ElevatedButton(
@@ -482,7 +493,7 @@ class _ManualControlViewState extends State<ManualControlView>
             SizedBox(height: 18 * fontScale),
             Column(
               children: [
-                // UPDATED: Status display now listens to the new service
+                // UPDATED: Status display now listens to the MQTT service
                 ValueListenableBuilder<RobotConnectionState>(
                   valueListenable: robotService.connectionState,
                   builder: (context, state, child) {
@@ -495,7 +506,7 @@ class _ManualControlViewState extends State<ManualControlView>
                         break;
                       case RobotConnectionState.connecting:
                         statusColor = Colors.yellowAccent;
-                        statusText = "Enviando...";
+                        statusText = "Conectando...";
                         break;
                       case RobotConnectionState.error:
                         statusColor = Colors.redAccent;
@@ -513,6 +524,7 @@ class _ManualControlViewState extends State<ManualControlView>
                   },
                 ),
                 SizedBox(height: 8 * fontScale),
+                // UPDATED: Real-time feedback from robot
                 ValueListenableBuilder<String>(
                   valueListenable: robotService.lastTaskFeedback,
                   builder: (context, feedback, child) => Text(feedback,
@@ -520,6 +532,18 @@ class _ManualControlViewState extends State<ManualControlView>
                           color: textColor.withValues(alpha: 0.8),
                           fontStyle: FontStyle.italic,
                           fontSize: 16 * fontScale)),
+                ),
+                // UPDATED: Real-time robot pose display
+                ValueListenableBuilder<Map<String, dynamic>>(
+                  valueListenable: robotService.robotPose,
+                  builder: (context, pose, child) => Text(
+                    "Posición: X: ${pose['x']?.toStringAsFixed(2) ?? '0.00'}, "
+                    "Y: ${pose['y']?.toStringAsFixed(2) ?? '0.00'}, "
+                    "θ: ${pose['theta']?.toStringAsFixed(2) ?? '0.00'}",
+                    style: TextStyle(
+                        color: textColor.withValues(alpha: 0.8),
+                        fontSize: 14 * fontScale),
+                  ),
                 ),
               ],
             ),
@@ -561,7 +585,7 @@ class _ManualControlViewState extends State<ManualControlView>
                         padding: EdgeInsets.all(12 * fontScale),
                         child: Column(
                           children: [
-                            // UPDATED: Control buttons now use the new Listener-based widget
+                            // UPDATED: Control buttons use MQTT service
                             _controlButton(Icons.arrow_upward, 'Avanzando',
                                 'forward', config),
                             SizedBox(height: 8 * fontScale),
@@ -571,11 +595,10 @@ class _ManualControlViewState extends State<ManualControlView>
                                 _controlButton(Icons.arrow_back, 'Izquierda',
                                     'left', config),
                                 SizedBox(width: 8 * fontScale),
-                                // This is now a simple "Stop" button that gradually stops the robot
+                                // Stop button
                                 ElevatedButton(
                                   onPressed: () {
-                                    robotService
-                                        .sendCommand('motors:set_target:stop');
+                                    robotService.stop();
                                     setState(() => _movimiento = 'Quieto');
                                   },
                                   style: ElevatedButton.styleFrom(
@@ -638,15 +661,14 @@ class _ManualControlViewState extends State<ManualControlView>
             ),
             SizedBox(height: 18 * fontScale),
 
-            // --- NEW & UPDATED: Gardener, Speed, and Handbrake controls ---
+            // --- UPDATED: Gardener, Speed, and Emergency controls ---
             Wrap(
               alignment: WrapAlignment.center,
               spacing: 12 * fontScale,
               runSpacing: 12 * fontScale,
               children: [
                 ElevatedButton.icon(
-                  onPressed: () =>
-                      robotService.sendCommand('gardener:drill_cycle'),
+                  onPressed: () => robotService.startDrillCycle(),
                   icon: Icon(Icons.build_circle_outlined, size: 28 * fontScale),
                   label: Text('Ciclo Taladro',
                       style: TextStyle(fontSize: 18 * fontScale)),
@@ -660,11 +682,7 @@ class _ManualControlViewState extends State<ManualControlView>
                 ),
                 ElevatedButton.icon(
                   onPressed: () {
-                    if (_compartimentoAbierto) {
-                      robotService.sendCommand('gardener:storage:close');
-                    } else {
-                      robotService.sendCommand('gardener:storage:open');
-                    }
+                    robotService.toggleStorage();
                     setState(
                         () => _compartimentoAbierto = !_compartimentoAbierto);
                   },
@@ -685,8 +703,7 @@ class _ManualControlViewState extends State<ManualControlView>
                       elevation: 8),
                 ),
                 ElevatedButton.icon(
-                  onPressed: () =>
-                      robotService.sendCommand('gardener:water_cycle'),
+                  onPressed: () => robotService.startWaterCycle(),
                   icon: Icon(Icons.water_drop_outlined, size: 28 * fontScale),
                   label:
                       Text('Regar', style: TextStyle(fontSize: 18 * fontScale)),
@@ -711,24 +728,34 @@ class _ManualControlViewState extends State<ManualControlView>
             SizedBox(height: 8 * fontScale),
             Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
               ElevatedButton(
-                  onPressed: () =>
-                      robotService.sendCommand('motors:set_speed_mode:400'),
+                  onPressed: () => robotService.setSpeed(0),
                   child: Text("Básica")),
               ElevatedButton(
-                  onPressed: () =>
-                      robotService.sendCommand('motors:set_speed_mode:600'),
+                  onPressed: () => robotService.setSpeed(1),
                   child: Text("Media")),
               ElevatedButton(
-                  onPressed: () =>
-                      robotService.sendCommand('motors:set_speed_mode:800'),
+                  onPressed: () => robotService.setSpeed(2),
                   child: Text("Máxima")),
             ]),
 
+            SizedBox(height: 12 * fontScale),
+            ElevatedButton.icon(
+              onPressed: () => robotService.toggleRoughTerrain(),
+              icon: Icon(Icons.terrain),
+              label: Text("TERRENO TUMULTUOSO"),
+              style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.orange.shade700,
+                  foregroundColor: Colors.white,
+                  padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  textStyle: TextStyle(
+                      fontSize: 16 * fontScale, fontWeight: FontWeight.bold)),
+            ),
+
             SizedBox(height: 24 * fontScale),
             ElevatedButton.icon(
-              onPressed: () => robotService.sendCommand('motors:e_stop:0'),
+              onPressed: () => robotService.emergencyStop(),
               icon: Icon(Icons.pan_tool_sharp),
-              label: Text("FRENO DE MANO"),
+              label: Text("PARADA DE EMERGENCIA"),
               style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.red.shade700,
                   foregroundColor: Colors.white,
