@@ -12,7 +12,8 @@ class MQTTRobotService extends ChangeNotifier {
   // --- CONFIGURATION ---
   // IMPORTANT: You MUST change this IP to match your Raspberry Pi's current IP address.
   // Find it on the Pi by running: hostname -I
-  final String _brokerAddress = '[REDACTED_PRIVATE_IP]'; // <-- HARDCODED IP ADDRESS
+  final String _brokerAddress = const String.fromEnvironment(
+    'STARTERRA_MQTT_HOST', defaultValue: 'localhost');
   final int _port = 1883;
   // ---
 

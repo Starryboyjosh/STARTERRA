@@ -1,0 +1,51 @@
+Historical terminal excerpt, 2025-10-11. Device serial and thread identifier omitted.
+
+[ydlidar_ros2_driver_node-1] [INFO] [1760238399.629270565] [ydlidar_ros2_driver_node]: [YDLIDAR INFO] Current ROS Driver Version: 1.0.1
+
+[ydlidar_ros2_driver_node-1]
+
+[ydlidar_ros2_driver_node-1] [2025-10-11 21:06:39][info] SDK initializing
+
+[ydlidar_ros2_driver_node-1] [2025-10-11 21:06:39][info] SDK has been initialized
+
+[ydlidar_ros2_driver_node-1] [2025-10-11 21:06:39][info] SDK Version: 1.2.19
+
+[static_transform_publisher-2] [INFO] [1760238399.632243651] [static_tf_pub_laser]: Spinning until stopped - publishing transform
+
+[static_transform_publisher-2] translation: ('0.000000', '0.000000', '0.020000')
+
+[static_transform_publisher-2] rotation: ('0.000000', '0.000000', '0.000000', '1.000000')
+
+[static_transform_publisher-2] from 'base_link' to 'laser_frame'
+
+[ydlidar_ros2_driver_node-1] [2025-10-11 21:06:39][info] Connect elapsed time 14 ms
+
+[ydlidar_ros2_driver_node-1] [2025-10-11 21:06:39][info] Lidar successfully connected [/dev/ttyUSB0:115200]
+
+[ydlidar_ros2_driver_node-1] [2025-10-11 21:06:39][info] Lidar running correctly! The health status good
+
+[ydlidar_ros2_driver_node-1] [2025-10-11 21:06:39][error] Fail to get baseplate device information!
+
+[ydlidar_ros2_driver_node-1] [2025-10-11 21:06:39][info] Check status, Elapsed time 0 ms
+
+[ydlidar_ros2_driver_node-1] [2025-10-11 21:06:39][info] Lidar init success, Elapsed time [14]ms
+
+
+[ydlidar_ros2_driver_node-1] [2025-10-11 21:06:40][info] Successed to start scan mode, Elapsed time 1061 ms
+
+[ydlidar_ros2_driver_node-1] [2025-10-11 21:06:40][info] Module device info
+
+[ydlidar_ros2_driver_node-1] Firmware version: 3.2
+
+[ydlidar_ros2_driver_node-1] Hardware version: 2
+
+[ydlidar_ros2_driver_node-1] Model: S2PRO
+
+
+[ydlidar_ros2_driver_node-1] [2025-10-11 21:06:42][info] Single Fixed Size: 580
+
+[ydlidar_ros2_driver_node-1] [2025-10-11 21:06:42][info] Sample Rate: 3.00K
+
+[ydlidar_ros2_driver_node-1] [2025-10-11 21:06:42][info] Successed to check the lidar, Elapsed time 1739 ms
+
+[ydlidar_ros2_driver_node-1] [2025-10-11 21:06:42][info] Now lidar is scanning...

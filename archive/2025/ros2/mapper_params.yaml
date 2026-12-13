@@ -1,0 +1,25 @@
+slam_toolbox:
+  ros__parameters:
+    # --- Frames (Nombres de los sistemas de coordenadas) ---
+    # El frame de tu odometría, que ya estás publicando.
+    odom_frame: odom
+    # El frame del mapa que SLAM va a crear.
+    map_frame: map
+    # El frame principal de tu robot (el centro del robot).
+    base_frame: base_link
+
+    # --- Sensor LiDAR ---
+    # El topic donde tu LiDAR publica los datos de escaneo.
+    scan_topic: /scan
+    
+    # --- Parámetros Fundamentales ---
+    # Indica si debe usar el algoritmo de "scan matching" para corregir la odometría.
+    # Siempre debe ser 'true' para mapear.
+    use_scan_matching: true
+    
+    # Modo de operación: 'mapping' para crear un mapa nuevo.
+    mode: mapping
+    
+    # Con qué frecuencia (en segundos) debe actualizarse el mapa.
+    # Un valor más bajo lo actualiza más rápido pero usa más CPU.
+    map_update_interval: 2.0
