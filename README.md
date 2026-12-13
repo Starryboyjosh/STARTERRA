@@ -1,4 +1,4 @@
-<p align="center"><img src="lib/assets/logo.png" width="120" alt="Starterra logo"></p>
+<p align="center"><img src="App/lib/assets/logo.png" width="120" alt="Starterra logo"></p>
 <h1 align="center">STARTERRA</h1>
 <p align="center"><strong>2025 · A robotics project remembered</strong></p>
 <p align="center">Agricultural robotics · Embedded systems · ROS 2 · Flutter</p>
@@ -15,22 +15,34 @@ This repository is a memorial to that project and its development, not a maintai
 
 | Area | Historical record |
 | --- | --- |
-| Flutter | Original app in `lib/`, with map editing, control and scheduling interfaces |
+| Flutter | Original app in `App/lib/`, with map editing, control and scheduling interfaces |
 | Embedded systems | ESP32 firmware, PS5 control, actuator routines and experimental encoder-based movement |
 | Motor control | Yahboom I2C protocol, signed binary encoding and four-wheel odometry |
 | Perception | YDLidar and MPU6050 measurements published through ROS 2 Jazzy |
 | Communication | MQTT bridges and experimental LiDAR-triggered movement |
 | Mapping | SLAM Toolbox configuration experiments; completed SLAM/Nav2 navigation not established |
 
+## Repository guide
+
+| Folder | Contents |
+| --- | --- |
+| [App](App/) | Original Flutter application and platform targets |
+| [Firmware](Firmware/) | Recovered ESP32 firmware |
+| [ROS2](ROS2/) | Recovered Raspberry Pi nodes and SLAM parameters |
+| [Hardware](Hardware/) | Yahboom motor-controller references and protocol |
+| [Docs](Docs/) | Engineering notes and recovery provenance |
+| [Evidence](Evidence/) | Historical terminal measurements |
+
 ## Explore the archive
 
-- [Recovered code and provenance](archive/2025/README.md)
-- [Hardware protocol and engineering notes](archive/2025/HARDWARE.md)
-- [YDLidar Jazzy troubleshooting](archive/2025/YDLIDAR_JAZZY.md)
-- [Historical LiDAR startup](archive/2025/evidence/lidar-startup.txt)
-- [Historical IMU measurements](archive/2025/evidence/imu-samples.txt)
+- [Yahboom official code and tutorials](Hardware/Yahboom/README.md)
+- [Recovered code and provenance](Docs/RECOVERY.md)
+- [Hardware protocol and engineering notes](Docs/HARDWARE.md)
+- [YDLidar Jazzy troubleshooting](Docs/YDLIDAR_JAZZY.md)
+- [Historical LiDAR startup](Evidence/lidar-startup.txt)
+- [Historical IMU measurements](Evidence/imu-samples.txt)
 
-The original Flutter project remains at the repository root. Its broker can be configured with `--dart-define=STARTERRA_MQTT_HOST=your-broker-host` (default localhost). The archive is separate and is not a complete buildable ROS workspace.
+The original Flutter project is preserved in `App/`. Run Flutter commands from that directory. Its broker can be configured with `--dart-define=STARTERRA_MQTT_HOST=your-broker-host` (default localhost). The recovered ROS2 scripts and firmware are separate and are not a complete buildable ROS workspace.
 
 ## A note on preservation
 

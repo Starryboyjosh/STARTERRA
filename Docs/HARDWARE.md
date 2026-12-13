@@ -21,3 +21,6 @@ Cumulative encoders combine two 16-bit words into a signed 32-bit count. Motor o
 MPU6050 address 0x68; default scale factors 16384 LSB/g and 131 LSB/(degree/s). Raw acceleration is converted to m/s² and angular velocity to rad/s. IMU messages were observed roughly 20 ms apart. Orientation covariance -1 denotes unavailable orientation.
 
 The ESP32 drove a pump, seed servo, stepper elevator and drill. The firmware records historical pin assignments. Component tests do not establish a certified safety system.
+
+
+See [Yahboom source references](../Hardware/Yahboom/README.md) for the vendor's code download and platform-specific tutorials. The archived Starterra implementations are in [ROS2](../ROS2/) and [Firmware](../Firmware/).

@@ -1,5 +1,5 @@
 // Historical AI-assisted proposed firmware; private settings redacted.
-// Not hardware-validated. Do not flash as-is. See archive/2025/README.md.
+// Not hardware-validated. Do not flash as-is. See Docs/RECOVERY.md.
 /**
  * =================================================================================
  * ESP32 Gardener Robot - COMPLETE SYSTEM WITH LIDAR OBSTACLE DETECTION
