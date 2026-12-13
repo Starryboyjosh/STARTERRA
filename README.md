@@ -11,6 +11,17 @@ Starterra began as an attempt to automate planting and watering with a four-whee
 
 This repository is a memorial to that project and its development, not a maintained product or a claim of a finished autonomous robot. The original Raspberry Pi workspace was lost after the system had to be reimaged. The Flutter application survived; selected firmware, ROS 2 nodes, configurations and terminal output were recovered from historical development conversations.
 
+## The robot in action
+
+<p align="center">
+  <img src="Media/field-test.webp" width="440" alt="Historical Starterra prototype driving through grass">
+  <img src="Media/lidar-scan.webp" width="220" alt="Historical LiDAR scan visualization">
+</p>
+
+<p align="center"><sub>Outdoor mobility test · Live LiDAR scan visualization</sub></p>
+
+These are short, muted excerpts of the original recordings, not simulated or AI-generated footage. The LiDAR clip is cropped to the visualization. Neither recording establishes completed autonomous navigation.
+
 ## What remains
 
 | Area | Historical record |
@@ -32,6 +43,7 @@ This repository is a memorial to that project and its development, not a maintai
 | [Hardware](Hardware/) | Yahboom motor-controller references and protocol |
 | [Docs](Docs/) | Engineering notes and recovery provenance |
 | [Evidence](Evidence/) | Historical terminal measurements |
+| [Media](Media/) | Original demonstration excerpts |
 
 ## Explore the archive
 
