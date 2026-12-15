@@ -14,8 +14,8 @@ class MqttService with ChangeNotifier {
   late MqttServerClient _client;
 
   // =======================================================================
-  // ¡¡IMPORTANTE!! Cambia esto por la IP que encontraste en el Paso 1
-  final String _serverIp = '[REDACTED_PRIVATE_IP]';
+  // Configure the MQTT broker with --dart-define=STARTERRA_MQTT_HOST=your-broker-host.
+  final String _serverIp = const String.fromEnvironment('STARTERRA_MQTT_HOST', defaultValue: 'localhost');
   // =======================================================================
 
   final int _port = 1883;
