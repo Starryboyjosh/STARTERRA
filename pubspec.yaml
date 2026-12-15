@@ -48,10 +48,12 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  fonts:
-    - family: Stardew_Valley
-      fonts:
-        - asset: lib/assets/fonts/Stardew_Valley.ttf
+
+  # NOTE: The copyrighted Stardew Valley font (Stardew_Valley.ttf) was removed
+  # because it cannot be legally redistributed. The project already declares the
+  # google_fonts package (OFL-licensed, openly redistributable) as a dependency;
+  # use it to style the "STARTERRA" title with an openly licensed font.
+
   assets:
     - lib/assets/logo.png
     - lib/assets/imag.jpeg
