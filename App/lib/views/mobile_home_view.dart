@@ -30,7 +30,6 @@ class MobileHomeView extends StatelessWidget {
                 'STARTERRA',
                 style: TextStyle(
                   fontSize: 32 * fontScale,
-                  fontFamily: 'Stardew Valley',
                   color: Colors.purple,
                 ),
               ),
