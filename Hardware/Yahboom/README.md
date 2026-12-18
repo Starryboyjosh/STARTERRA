@@ -1,6 +1,6 @@
 # Yahboom 4-channel encoder motor driver
 
-The original controller is documented by Yahboom. This directory records the upstream references rather than presenting vendor examples as Starterra's own work.
+The Yahboom Quad-MD controller documentation and vendor examples are linked below.
 
 - [Official GitHub repository](https://github.com/YahboomTechnology/4-Channel-Motor-Drive-Module)
 - [Official example-code download (Annex)](https://github.com/YahboomTechnology/4-Channel-Motor-Drive-Module/blob/main/Annex_Download_Link.txt)
@@ -10,6 +10,6 @@ The original controller is documented by Yahboom. This directory records the ups
 - [ESP32 I2C tutorial](https://github.com/YahboomTechnology/4-Channel-Motor-Drive-Module/blob/main/2.Drive%20tutorials/ESP32/Drive%20motor%20and%20read%20encoder-IIC.pdf)
 - [Original Starterra hardware protocol notes](../../Docs/HARDWARE.md)
 
-The GitHub repository contains PDFs and an annex download link; no explicit redistribution license was found in its repository metadata or tree. Vendor example files are therefore not copied here. The exact historical vendor version used in 2025 is unknown.
+The GitHub repository contains PDFs and an annex download link; no explicit redistribution license was found in its repository metadata or tree. Vendor example files are therefore not copied here. The exact vendor version we used in 2025 is unknown.
 
-Starterra-specific adaptations: motor polarity and placement, signed big-endian speed conversion, encoder decoding, differential/skid-steer odometry and ROS2 integration. See [Python controller](../../ROS2/motor_controller_node.py), [odometry](../../ROS2/odometry_node.py), and [ESP32 firmware](../../Firmware/ESP32/lidar_demo/lidar_demo.ino). These are historical recovered implementations, not vendor examples or newly tested releases.
+Starterra-specific adaptations: motor polarity and placement, signed big-endian speed conversion, encoder decoding, differential/skid-steer odometry and ROS2 integration. See [Python controller](../../ROS2/motor_controller_node.py), [odometry](../../ROS2/odometry_node.py), and [ESP32 firmware](../../Firmware/ESP32/lidar_demo/lidar_demo.ino). These files contain the Starterra adaptations recovered from development conversations. They have not been retested.
