@@ -1,12 +1,9 @@
-# Starterra in motion
+# Media
 
-Two short looping WebP excerpts from the supplied historical recordings:
-
-| Clip | What it demonstrates |
+| File | Description |
 | --- | --- |
-| [field-test.webp](field-test.webp) | Physical four-wheel prototype moving outdoors on grass |
-| [lidar-scan.webp](lidar-scan.webp) | Live planar LiDAR scan visualization on a computer |
+| [prototype.webp](prototype.webp) | Photograph of the Starterra prototype outdoors |
+| [lidar-scan.webp](lidar-scan.webp) | Live 2D LiDAR scan visualization |
+| [field-test.webp](field-test.webp) | Outdoor mobility test from the original recordings |
 
-The field clip covers roughly seconds 6–12 of the source recording; the scan clip covers roughly 0.9–3.8 seconds and is cropped around the plot. Both are muted, resized and stripped of source metadata. No motion has been synthesized or altered. They illustrate prototype mobility and sensor visualization, not proof of full autonomous navigation or SLAM.
-
-The supplied original videos are not committed, to avoid publishing unnecessary audio, metadata and surrounding personal details.
+The two looping WebP clips are muted excerpts of the original recordings. They show mobility and LiDAR testing, not completed autonomous navigation. The original video files are not included.

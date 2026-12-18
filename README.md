@@ -1,63 +1,60 @@
 <p align="center"><img src="App/lib/assets/logo.png" width="120" alt="Starterra logo"></p>
 <h1 align="center">STARTERRA</h1>
-<p align="center"><strong>2025 · A robotics project remembered</strong></p>
-<p align="center">Agricultural robotics · Embedded systems · ROS 2 · Flutter</p>
+<p align="center">Gardening robot · Expotech 2025</p>
 
 ---
 
-## A small robot, a big learning experience
+## About
 
-Starterra began as an attempt to automate planting and watering with a four-wheel gardening robot. The prototype brought together a Raspberry Pi 5, ESP32, motor controller, wheel encoders, 2D LiDAR and a mobile application. It was presented at Expotech 2025.
+Starterra was our robotics project for Expotech 2025 at ITEE. We built a four-wheel gardening robot with the goal of automating planting and watering.
 
-This repository is a memorial to that project and its development, not a maintained product or a claim of a finished autonomous robot. The original Raspberry Pi workspace was lost after the system had to be reimaged. The Flutter application survived; selected firmware, ROS 2 nodes, configurations and terminal output were recovered from historical development conversations.
+The prototype used a Raspberry Pi 5, an ESP32, wheel encoders and a 2D LiDAR. We also developed a Flutter app for controlling the robot, editing maps and scheduling tasks.
 
-## The robot in action
+## Prototype
 
 <p align="center">
-  <img src="Media/field-test.webp" width="440" alt="Historical Starterra prototype driving through grass">
-  <img src="Media/lidar-scan.webp" width="220" alt="Historical LiDAR scan visualization">
+  <img src="Media/prototype.webp" width="260" alt="Starterra prototype outdoors">
+  <img src="Media/lidar-scan.webp" width="330" alt="Live LiDAR scan visualization">
 </p>
+<p align="center"><sub>Starterra prototype · LiDAR scan during testing</sub></p>
 
-<p align="center"><sub>Outdoor mobility test · Live LiDAR scan visualization</sub></p>
+## Hardware and software
 
-These are short, muted excerpts of the original recordings, not simulated or AI-generated footage. The LiDAR clip is cropped to the visualization. Neither recording establishes completed autonomous navigation.
-
-## What remains
-
-| Area | Historical record |
+| Component | Use |
 | --- | --- |
-| Flutter | Original app in `App/lib/`, with map editing, control and scheduling interfaces |
-| Embedded systems | ESP32 firmware, PS5 control, actuator routines and experimental encoder-based movement |
-| Motor control | Yahboom I2C protocol, signed binary encoding and four-wheel odometry |
-| Perception | YDLidar and MPU6050 measurements published through ROS 2 Jazzy |
-| Communication | MQTT bridges and experimental LiDAR-triggered movement |
-| Mapping | SLAM Toolbox configuration experiments; completed SLAM/Nav2 navigation not established |
+| Raspberry Pi 5 | ROS 2 Jazzy, sensor integration and communication |
+| ESP32 | Motor and actuator control, PS5 controller support |
+| Yahboom motor controller | I2C motor control, wheel encoders and odometry |
+| YDLidar and MPU6050 | LiDAR scans and IMU measurements |
+| MQTT | Communication between the robot and the app |
+| Flutter | Mobile interface for control, maps and scheduling |
+| SLAM Toolbox | Experimental mapping configuration |
 
-## Repository guide
+## Repository structure
 
 | Folder | Contents |
 | --- | --- |
-| [App](App/) | Original Flutter application and platform targets |
+| [App](App/) | Original Flutter application |
 | [Firmware](Firmware/) | Recovered ESP32 firmware |
-| [ROS2](ROS2/) | Recovered Raspberry Pi nodes and SLAM parameters |
-| [Hardware](Hardware/) | Yahboom motor-controller references and protocol |
-| [Docs](Docs/) | Engineering notes and recovery provenance |
-| [Evidence](Evidence/) | Historical terminal measurements |
-| [Media](Media/) | Original demonstration excerpts |
+| [ROS2](ROS2/) | Recovered ROS 2 nodes and SLAM configurations |
+| [Hardware](Hardware/) | Motor controller documentation and references |
+| [Docs](Docs/) | Engineering notes and troubleshooting |
+| [Evidence](Evidence/) | Terminal logs and sensor measurements |
+| [Media](Media/) | Prototype photos and test recordings |
 
-## Explore the archive
+The Flutter project is in `App/`. The MQTT broker can be configured with `--dart-define=STARTERRA_MQTT_HOST=your-broker-host` (defaults to localhost).
 
-- [Yahboom official code and tutorials](Hardware/Yahboom/README.md)
-- [Recovered code and provenance](Docs/RECOVERY.md)
-- [Hardware protocol and engineering notes](Docs/HARDWARE.md)
-- [YDLidar Jazzy troubleshooting](Docs/YDLIDAR_JAZZY.md)
-- [Historical LiDAR startup](Evidence/lidar-startup.txt)
-- [Historical IMU measurements](Evidence/imu-samples.txt)
+## Project status
 
-The original Flutter project is preserved in `App/`. Run Flutter commands from that directory. Its broker can be configured with `--dart-define=STARTERRA_MQTT_HOST=your-broker-host` (default localhost). The recovered ROS2 scripts and firmware are separate and are not a complete buildable ROS workspace.
+Starterra is no longer under active development. The original Raspberry Pi workspace was lost when the system was reimaged, so this repository contains the original Flutter app alongside recovered firmware, ROS 2 scripts and configurations.
 
-## A note on preservation
+We tested mobility and LiDAR visualization, but full autonomous navigation was not completed or verified. The recovered code does not constitute a complete buildable ROS 2 workspace, and some calibration values are inconsistent.
 
-The 2025 deployment cannot be reconstructed exactly. Historical code includes AI-assisted drafts, unfinished features and conflicting calibration values. Private configuration values were replaced with placeholders; raw chat exports are not included. No new hardware tests are claimed.
+- [Code recovery and provenance](Docs/RECOVERY.md)
+- [Hardware notes](Docs/HARDWARE.md)
+- [Yahboom resources](Hardware/Yahboom/README.md)
+- [LiDAR troubleshooting](Docs/YDLIDAR_JAZZY.md)
+- [LiDAR startup log](Evidence/lidar-startup.txt)
+- [IMU samples](Evidence/imu-samples.txt)
 
-Thanks to the Starterra team and everyone who supported the project. The original work remains a milestone in learning how software, electronics and mechanics come together.
+Thanks to everyone who worked on Starterra.
